@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="楓葉任務">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <title>楓葉任務</title>
+  <style>
+    :root {
+      --bg-paper: #FAF6EE;
+      --bg-card: #FFFDF9;
+      --bg-subcard: #F5EFE4;
+      --border-wood: #D8C7B2;
+      --border-dark: #8C6A4A;
+      --maple-main: #B86B35;
+      --maple-light: #F3E3D3;
+      --maple-soft: #E8C5A8;
+      --warm-gray-bg: #EAE3DA;
+      --warm-gray-border: #C4B6A6;
+      --warm-gray-text: #6E6257;
+      --sage-bg: #EBF1EC;
+      --sage-border: #A8BCA9;
+      --sage-text: #4F6B52;
+      --text-main: #4A3828;
+      --text-sub: #7D6855;
+      --danger: #C85A48;
+      --shadow-soft: 0 3px 10px rgba(140, 106, 74, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(rgba(184, 107, 53, 0.06) 1px, transparent 0);
+      background-size: 18px 18px;
+      color: var(--text-main);
+      font-size: 16px;
+      padding-bottom: 92px;
+      user-select: none;
+    }
+
+    body.modal-open { overflow: hidden; position: fixed; width: 100%; }
+
+    /* 首次綁定登入畫面 */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg-paper);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px;
+    }
+    #authScreen.show { display: flex; }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 20px;
+      padding: 24px 18px;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* 頂部標題列 */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 246, 238, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border-wood);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title { font-size: 20px; font-weight: 700; color: var(--maple-main); letter-spacing: 0.5px; }
+    .sync-status { font-size: 12px; color: var(--text-sub); margin-right: 8px; }
+    .sync-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      color: var(--text-sub);
+      border-radius: 15px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .page { display: none; padding: 14px 14px 24px; }
+    .page.active { display: block; }
+
+    /* 篩選膠囊 */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 9px 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .filter-pill.done-pill {
+      background: var(--warm-gray-bg);
+      border-color: var(--warm-gray-border);
+      color: var(--warm-gray-text);
+    }
+    .filter-pill.done-pill.active {
+      background: var(--warm-gray-text);
+      color: #FFFDF9;
+      border-color: var(--warm-gray-text);
+    }
+    .filter-pill.util-pill {
+      background: var(--sage-bg);
+      border-color: var(--sage-border);
+      color: var(--sage-text);
+    }
+    .filter-pill.util-pill.active {
+      background: var(--sage-text);
+      color: #FFFDF9;
+      border-color: var(--sage-text);
+    }
+    .filter-pill.active {
+      background: var(--maple-main);
+      color: #FFFDF9;
+      border-color: var(--maple-main);
+      box-shadow: 0 2px 6px rgba(184, 107, 53, 0.25);
+    }
+
+    /* 大類與小類卡片 */
+    .cat-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 15px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .cat-header {
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: linear-gradient(to bottom, #FFFDF9, #FAF3E8);
+    }
+    .cat-title { font-size: 17px; font-weight: 700; color: var(--text-main); }
+    .cat-count { font-size: 15px; font-weight: 600; color: var(--maple-main); margin-left: 5px; }
+    .cat-arrow { font-size: 13px; color: var(--text-sub); transition: transform 0.2s; }
+    .cat-card.open .cat-arrow { transform: rotate(180deg); }
+    .cat-body { display: none; padding: 11px 13px 13px; border-top: 1px dashed var(--border-wood); }
+    .cat-card.open .cat-body { display: block; }
+
+    .subcat-box {
+      background: var(--bg-subcard);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-top: 9px;
+    }
+    .subcat-header { font-size: 15px; font-weight: 700; color: var(--border-dark); margin-bottom: 7px; }
+
+    /* 任務條 */
+    .task-row {
+      background: var(--bg-card);
+      border: 1px solid #E6D9C6;
+      border-radius: 11px;
+      padding: 11px 12px;
+      margin-bottom: 7px;
+    }
+    .task-row:last-child { margin-bottom: 0; }
+    .task-top { display: flex; align-items: flex-start; gap: 10px; }
+    .check-circle {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--maple-main);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #FFF;
+    }
+    .check-circle.checked { background: var(--maple-main); color: #FFF; font-size: 13px; }
+    .task-main { flex: 1; cursor: pointer; }
+    .task-title-line { font-size: 16px; line-height: 1.45; color: var(--text-main); word-break: break-word; }
+    .task-date-tag { font-size: 13.5px; color: var(--text-sub); margin-left: 4px; }
+    .task-date-tag.overdue { color: var(--danger); font-weight: 600; }
+    .task-icons-row { display: flex; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 1; }
+
+    .task-detail {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-wood);
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+    .task-detail.open { display: block; }
+    .detail-actions { display: flex; gap: 10px; margin-top: 9px; justify-content: flex-end; }
+    .txt-btn {
+      background: none;
+      border: 1.5px solid var(--border-wood);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .txt-btn.primary { background: var(--maple-main); color: #FFF; border-color: var(--maple-main); }
+    .txt-btn.danger { color: var(--danger); border-color: #E2B4AC; }
+
+    /* 特殊卡片 */
+    .special-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-soft);
+    }
+    .dungeon-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      background: var(--bg-subcard);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin: 9px 0;
+    }
+    .stat-box-label { font-size: 12.5px; color: var(--text-sub); }
+    .stat-box-val { font-size: 17px; font-weight: 700; color: var(--maple-main); margin-top: 3px; }
+
+    /* 轉職步驟時間軸 */
+    .step-timeline {
+      border-left: 2px solid var(--maple-soft);
+      margin-left: 9px;
+      padding-left: 13px;
+      margin-top: 10px;
+    }
+    .step-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 15px;
+    }
+    .step-item::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--maple-main);
+    }
+    .step-left { display: flex; align-items: center; gap: 9px; flex: 1; }
+    .step-mini-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-icon-btn {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-wood);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .mini-icon-btn.del { color: var(--danger); border-color: #E2B4AC; }
+
+    /* 修練計時器 */
+    .timer-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+    .timer-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subcard);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+    .timer-tab {
+      padding: 8px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+    .timer-tab.active {
+      background: var(--bg-card);
+      color: var(--maple-main);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .big-clock {
+      font-size: 52px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      letter-spacing: 2px;
+      margin: 28px 0;
+    }
+    .maple-btn {
+      width: 100%;
+      background: var(--maple-main);
+      color: #FFFDF9;
+      border: none;
+      border-radius: 13px;
+      padding: 14px;
+      font-size: 16.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(184, 107, 53, 0.25);
+    }
+    .maple-btn.secondary {
+      background: var(--bg-subcard);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-wood);
+      box-shadow: none;
+    }
+
+    /* 怪物小屋 */
+    .house-stage {
+      position: relative;
+      width: 100%;
+      height: 54vh;
+      min-height: 340px;
+      border-radius: 18px;
+      border: 2px solid var(--border-dark);
+      overflow: hidden;
+      background: linear-gradient(to bottom, #F1E5D1 0%, #EFE2CD 62%, #D7B48A 62%, #C49866 100%);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 13px;
+      touch-action: none;
+    }
+    .house-stage.edit-mode {
+      border: 2.5px dashed var(--maple-main);
+      box-shadow: 0 0 0 3px rgba(184, 107, 53, 0.18);
+    }
+    .house-wall-trim { position: absolute; top: 61%; width: 100%; height: 10px; background: #9E764E; pointer-events: none; }
+    .house-edit-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1.5px solid var(--maple-main);
+      color: var(--maple-main);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .house-edit-btn.active { background: var(--maple-main); color: #FFFDF9; }
+
+    .furn-layer { position: absolute; touch-action: none; user-select: none; }
+    .house-stage.edit-mode .furn-layer,
+    .house-stage.edit-mode .monster-actor {
+      outline: 1.5px dashed rgba(184, 107, 53, 0.65);
+      border-radius: 10px;
+      cursor: grab;
+    }
+
+    .monster-actor {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      transition: left 2.8s ease-in-out, top 2.8s ease-in-out;
+      touch-action: none;
+    }
+    .house-stage.edit-mode .monster-actor { transition: none; }
+    @keyframes snailCrawl { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.09) scaleY(0.91); } }
+    @keyframes slimeJump { 0%, 100% { transform: translateY(0) scaleY(0.94); } 45% { transform: translateY(-20px) scaleY(1.06); } }
+    @keyframes trotWalk { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-4px) rotate(-2.5deg); } 75% { transform: translateY(-4px) rotate(2.5deg); } }
+    @keyframes bipedWalk { 0%, 100% { transform: translateY(0) rotate(-3.5deg); } 50% { transform: translateY(-6px) rotate(3.5deg); } }
+    @keyframes penguinSlide { 0%, 100% { transform: translateY(0) skewX(0deg); } 50% { transform: translateY(-2px) skewX(-7deg); } }
+    @keyframes dragonFly { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(-26px); } }
+
+    .anim-snail { animation: snailCrawl 1.8s infinite ease-in-out; }
+    .anim-jump { animation: slimeJump 1.15s infinite ease-in-out; }
+    .anim-trot { animation: trotWalk 0.9s infinite ease-in-out; }
+    .anim-biped { animation: bipedWalk 1.1s infinite ease-in-out; }
+    .anim-slide { animation: penguinSlide 1.4s infinite ease-in-out; }
+    .anim-fly { animation: dragonFly 1.6s infinite ease-in-out; }
+
+    /* 圖鑑網格 */
+    .dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
+    .dex-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 13px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .dex-item.equipped { border-color: var(--maple-main); background: var(--maple-light); }
+    .dex-item.locked .dex-art { filter: grayscale(100%) opacity(0.38); }
+    .dex-name { font-size: 13.5px; font-weight: 700; margin-top: 5px; }
+    .dex-req { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+    /* 進度條 */
+    .progress-track { width: 100%; height: 11px; background: var(--bg-subcard); border-radius: 6px; overflow: hidden; margin-top: 7px; }
+    .progress-fill { height: 100%; background: var(--maple-main); border-radius: 6px; transition: width 0.3s; }
+
+    /* 懸浮新增按鈕 */
+    .fab-add {
+      position: fixed;
+      right: 18px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      background: var(--maple-main);
+      color: #FFFDF9;
+      font-size: 30px;
+      border: none;
+      box-shadow: 0 4px 14px rgba(184, 107, 53, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      cursor: pointer;
+    }
+
+    /* 底部固定 5 大主分頁導覽列 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--border-wood);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(11px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 7px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--maple-main); background: var(--maple-light); }
+
+    /* 彈出視窗與表單 */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 56, 40, 0.45);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+      overscroll-behavior: contain;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-sheet {
+      background: var(--bg-paper);
+      width: 100%;
+      max-width: 500px;
+      max-height: calc(100dvh - env(safe-area-inset-top) - 68px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--maple-main);
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--text-main);
+    }
+    .radio-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .radio-chip {
+      border: 1.5px solid var(--border-wood);
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .radio-chip.selected { background: var(--maple-main); color: #FFF; border-color: var(--maple-main); }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 11px;
+      padding: 10px 13px;
+      margin-bottom: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--maple-main); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 首次裝置綁定畫面（零寫死憑證） ================= -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:16px;">
+        <img src="icon.png" alt="楓葉任務" style="width:72px; height:72px; border-radius:18px; border:2px solid var(--border-wood);" onerror="this.style.display='none'">
+        <div style="font-size:20px; font-weight:700; color:var(--maple-main); margin-top:8px;">楓葉任務｜裝置授權綁定</div>
+        <div style="font-size:13px; color:var(--text-sub); margin-top:4px;">首次綁定完成後即永久免重登，可隨時於雲端試算表撤銷授權</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Apps Script 網址（/exec）</label>
+        <input type="url" id="authApiUrl" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="form-group">
+        <label class="form-label">裝置名稱（方便於試算表辨識）</label>
+        <input type="text" id="authDeviceName" class="form-input" placeholder="例如：我的 iPhone" value="我的 iPhone">
+      </div>
+      <div class="form-group">
+        <label class="form-label">專屬通行密碼</label>
+        <input type="password" id="authPasscode" class="form-input" placeholder="請輸入指令碼屬性設定的密碼">
+      </div>
+      <button class="maple-btn" id="authSubmitBtn" onclick="submitDeviceLogin()">綁定此裝置並進入</button>
+    </div>
+  </div>
+
+  <!-- 頂部狀態欄 -->
+  <div class="top-bar">
+    <div class="app-title" id="headerTitle">任務卷軸</div>
+    <div style="display:flex;align-items:center;">
+      <span class="sync-status" id="syncBadge"></span>
+      <button class="sync-btn" onclick="loadAllData()">同步雲端</button>
+    </div>
+  </div>
+
+  <!-- ================= 分頁一：任務卷軸 ================= -->
+  <div id="page-scroll" class="page active">
+    <div class="filter-grid">
+      <div class="filter-pill active" onclick="setFilter('all', this)">全部</div>
+      <div class="filter-pill" onclick="setFilter('main', this)">主線任務</div>
+      <div class="filter-pill" onclick="setFilter('side', this)">支線任務</div>
+      <div class="filter-pill" onclick="setFilter('daily', this)">每日任務</div>
+      <div class="filter-pill" onclick="setFilter('job', this)">轉職任務</div>
+      <div class="filter-pill" onclick="setFilter('dungeon', this)">修煉副本</div>
+      <div class="filter-pill done-pill" onclick="setFilter('done', this)">已完成</div>
+      <div class="filter-pill util-pill" onclick="openCatManager()">分類管理</div>
+    </div>
+    <div id="scrollContent"></div>
+  </div>
+
+  <!-- ================= 分頁二：修練計時 ================= -->
+  <div id="page-timer" class="page">
+    <div class="timer-card">
+      <div class="timer-mode-tabs">
+        <div class="timer-tab active" id="tabSelectMode" onclick="switchTimerMode('select')">選擇修煉副本</div>
+        <div class="timer-tab" id="tabFreeMode" onclick="switchTimerMode('free')">自由輸入文字</div>
+      </div>
+      <div id="timerSelectBox" class="form-group" style="text-align:left;">
+        <label class="form-label">選擇修煉副本項目</label>
+        <select id="timerTargetSelect" class="form-select"></select>
+      </div>
+      <div id="timerFreeBox" class="form-group" style="display:none; text-align:left;">
+        <label class="form-label">輸入本次專注內容（不需建待辦）</label>
+        <input type="text" id="timerFreeInput" class="form-input" placeholder="例如：睡前閱讀書籍">
+      </div>
+      <div class="big-clock" id="clockDisplay">00:00:00</div>
+      <button class="maple-btn" id="timerMainBtn" onclick="toggleTimer()">開始專注計時</button>
+      <div style="margin-top:11px;">
+        <button class="maple-btn secondary" onclick="openManualLogModal()">手動補登專注分鐘數</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 分頁三：道具背包 ================= -->
+  <div id="page-inventory" class="page">
+    <div style="font-size:15px; font-weight:700; margin-bottom:9px;">使用中票券與地點連結</div>
+    <div id="activeInventoryList"></div>
+    <div style="font-size:15px; font-weight:700; margin:18px 0 9px; color:var(--text-sub);">已過期歷史歸檔</div>
+    <div id="expiredInventoryList"></div>
+  </div>
+
+  <!-- ================= 分頁四：怪物小屋 ================= -->
+  <div id="page-house" class="page">
+    <div class="house-stage" id="houseStage">
+      <div class="house-wall-trim"></div>
+      <button class="house-edit-btn" id="houseEditBtn" onclick="toggleHouseEditMode()">調整擺設</button>
+      <div id="houseFurnitureLayers"></div>
+      <div id="houseMonsterLayers"></div>
+    </div>
+    <div class="timer-mode-tabs">
+      <div class="timer-tab active" id="dexMonsterTab" onclick="switchDexTab('monsters')">怪物圖鑑</div>
+      <div class="timer-tab" id="dexFurnTab" onclick="switchDexTab('furniture')">家具圖鑑</div>
+    </div>
+    <div id="dexSubHint" style="font-size:13px; color:var(--text-sub); text-align:center;"></div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
+
+  <!-- ================= 分頁五：月報 ================= -->
+  <div id="page-report" class="page">
+    <div class="special-card">
+      <div style="font-size:16px; font-weight:700; margin-bottom:10px;">冒險成就總覽</div>
+      <div class="dungeon-stats">
+        <div>
+          <div class="stat-box-label">本月完成任務</div>
+          <div class="stat-box-val" id="repMonthTasks">0 件</div>
+        </div>
+        <div>
+          <div class="stat-box-label">累積解鎖任務總數</div>
+          <div class="stat-box-val" id="repTotalTasks">0 件</div>
+        </div>
+        <div>
+          <div class="stat-box-label">本月專注時數</div>
+          <div class="stat-box-val" id="repMonthHours">0.0 小時</div>
+        </div>
+        <div>
+          <div class="stat-box-label">終身總專注時數</div>
+          <div class="stat-box-val" id="repLifetimeHours">0.0 小時</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="special-card">
+      <div style="font-size:16px; font-weight:700; margin-bottom:10px;">副本目標達成進度</div>
+      <div id="goalProgressList"></div>
+    </div>
+
+    <div class="special-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:700;">專注紀錄明細</div>
+        <button class="txt-btn danger" onclick="clearMonthlyLogsManual()">清除紀錄列表</button>
+      </div>
+      <div id="recentLogsList"></div>
+    </div>
+
+    <div style="text-align:center; margin-top:16px;">
+      <button class="txt-btn" onclick="logoutCurrentDevice()">解除此裝置綁定（登出）</button>
+    </div>
+  </div>
+
+  <!-- 右下角懸浮新增按鈕 -->
+  <button class="fab-add" id="fabBtn" onclick="openTaskModal()">+</button>
+
+  <!-- 底部 5 大主分頁導覽列 -->
+  <div class="bottom-nav">
+    <div class="nav-btn active" onclick="switchPage('scroll', '任務卷軸', this)">任務卷軸</div>
+    <div class="nav-btn" onclick="switchPage('timer', '修練計時', this)">修練計時</div>
+    <div class="nav-btn" onclick="switchPage('inventory', '道具背包', this)">道具背包</div>
+    <div class="nav-btn" onclick="switchPage('house', '怪物小屋', this)">怪物小屋</div>
+    <div class="nav-btn" onclick="switchPage('report', '月報', this)">月報</div>
+  </div>
+
+  <!-- ================= 新增／編輯任務視窗 ================= -->
+  <div class="modal-mask" id="taskModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:18px; font-weight:700;" id="modalTitle">新增任務</div>
+        <button class="txt-btn" onclick="closeModal('taskModal')">關閉</button>
+      </div>
+      <input type="hidden" id="editTaskId">
+      <div class="form-group">
+        <label class="form-label">任務標題</label>
+        <input type="text" id="fTitle" class="form-input" placeholder="輸入待辦事項名稱">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;" class="form-group">
+        <div>
+          <label class="form-label">大類（必選）</label>
+          <select id="fBigCat" class="form-select" onchange="updateSubCatOptions()"></select>
+        </div>
+        <div>
+          <label class="form-label">小類（選填）</label>
+          <select id="fSubCat" class="form-select"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">任務屬性</label>
+        <div class="radio-row">
+          <div class="radio-chip" data-val="main" onclick="selectQuestType('main')">主線（必做）</div>
+          <div class="radio-chip" data-val="side" onclick="selectQuestType('side')">支線（要做）</div>
+          <div class="radio-chip selected" data-val="general" onclick="selectQuestType('general')">一般</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">目標日期（選填）</label>
+        <input type="date" id="fDueDate" class="form-input">
+      </div>
+      <div class="switch-row">
+        <span>開啟計時（列入修煉副本）</span>
+        <input type="checkbox" id="fIsDungeon" onchange="toggleDungeonFields()">
+      </div>
+      <div id="dungeonExtraFields" style="display:none; background:var(--bg-subcard); padding:11px; border-radius:11px; margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">本月目標達成長度（小時）</label>
+          <input type="number" id="fMonthlyGoalHours" class="form-input" value="0" placeholder="例如：20">
+        </div>
+      </div>
+      <div class="switch-row">
+        <span>啟用階段步驟（列入轉職任務）</span>
+        <input type="checkbox" id="fIsJobChange">
+      </div>
+      <div class="switch-row">
+        <span>放入道具背包（地圖／檔案連結）</span>
+        <input type="checkbox" id="fIsInventory" onchange="toggleInventoryFields()">
+      </div>
+      <div id="inventoryExtraFields" style="display:none; background:var(--bg-subcard); padding:11px; border-radius:11px; margin-bottom:10px;">
+        <div class="form-group">
+          <label class="form-label">Google Maps 或雲端檔案連結網址</label>
+          <input type="url" id="fLinkUrl" class="form-input" placeholder="https://...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">票券過期日期（過期自動歸檔）</label>
+          <input type="date" id="fExpireDate" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">備註說明</label>
+        <textarea id="fNote" class="form-textarea" rows="2" placeholder="補充細節..."></textarea>
+      </div>
+      <button class="maple-btn" onclick="submitTaskForm()">儲存任務</button>
+    </div>
+  </div>
+
+  <!-- ================= 手動補登時間視窗 ================= -->
+  <div class="modal-mask" id="manualLogModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:18px; font-weight:700;">手動補登專注時間</div>
+        <button class="txt-btn" onclick="closeModal('manualLogModal')">關閉</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">補登項目</label>
+        <select id="manualTargetSelect" class="form-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">自訂名稱（若選自由修練可填寫）</label>
+        <input type="text" id="manualFreeLabel" class="form-input" placeholder="例如：閱讀書籍">
+      </div>
+      <div class="form-group">
+        <label class="form-label">累積分鐘數</label>
+        <input type="number" id="manualMinutes" class="form-input" placeholder="例如：45">
+      </div>
+      <button class="maple-btn" onclick="submitManualLog()">確認補登</button>
+    </div>
+  </div>
+
+  <!-- ================= 分類管理視窗 ================= -->
+  <div class="modal-mask" id="catModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:18px; font-weight:700;">分類管理</div>
+        <button class="txt-btn" onclick="closeModal('catModal')">關閉</button>
+      </div>
+      <div class="timer-mode-tabs">
+        <div class="timer-tab active" id="catTabAdd" onclick="switchCatModalTab('add')">新增分類</div>
+        <div class="timer-tab" id="catTabDel" onclick="switchCatModalTab('del')">刪除分類</div>
+      </div>
+      <div id="catAddPanel">
+        <div class="form-group">
+          <label class="form-label">大類名稱</label>
+          <div style="display:flex; gap:8px;">
+            <select id="cBigCatSelect" class="form-select" style="flex:1;"></select>
+            <input type="text" id="cBigCatInput" class="form-input" style="flex:1; display:none;" placeholder="輸入新大類名稱">
+            <button type="button" class="txt-btn primary" id="toggleNewBigCatBtn" onclick="toggleNewBigCatMode()" style="font-size:18px; padding:0 14px;">＋</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">小類名稱（留空代表僅新增大類）</label>
+          <input type="text" id="cSubCat" class="form-input" placeholder="例如：英文、兼職">
+        </div>
+        <button class="maple-btn" onclick="submitCategoryForm()">新增並同步雲端</button>
+      </div>
+      <div id="catDelPanel" style="display:none;">
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:10px;">
+          6 個預設核心大類（工作、學習、創作、生活、購物、願望）為常駐分類；自訂分類底下無待辦任務時即可刪除。
+        </div>
+        <div id="customCatDeleteList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 1. 雲端 API 通訊與永久裝置 Token 管理
+    // =====================================================================
+    const DEFAULT_BIG_CATS = ['工作', '學習', '創作', '生活', '購物', '願望'];
+
+    function getAuthConfig() {
+      return {
+        apiUrl: localStorage.getItem('maple_api_url') || '',
+        token: localStorage.getItem('maple_api_token') || ''
+      };
+    }
+
+    function showAuthScreen(prefillUrl) {
+      if (prefillUrl) document.getElementById('authApiUrl').value = prefillUrl;
+      document.getElementById('authScreen').classList.add('show');
+    }
+
+    function hideAuthScreen() {
+      document.getElementById('authScreen').classList.remove('show');
+    }
+
+    async function callApi(action, payload = {}) {
+      const { apiUrl, token } = getAuthConfig();
+      if (!apiUrl || (!token && action !== 'login')) {
+        showAuthScreen(apiUrl);
+        throw new Error('NOT_LOGGED_IN');
+      }
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token, payload })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (json.error === 'TOKEN_INVALID') {
+          localStorage.removeItem('maple_api_token');
+          alert('此裝置的授權已被撤銷或失效，請重新綁定登入。');
+          showAuthScreen(apiUrl);
+        }
+        throw new Error(json.error || 'API_ERROR');
+      }
+      return json;
+    }
+
+    async function submitDeviceLogin() {
+      const apiUrl = document.getElementById('authApiUrl').value.trim();
+      const deviceName = document.getElementById('authDeviceName').value.trim() || '我的 iPhone';
+      const passcode = document.getElementById('authPasscode').value.trim();
+      if (!apiUrl || !apiUrl.startsWith('https://script.google.com/')) {
+        return alert('請輸入正確的 Google Apps Script 網址（https://script.google.com/.../exec）');
+      }
+      if (!passcode) return alert('請輸入專屬通行密碼');
+
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '驗證並核發裝置授權中...';
+      try {
+        localStorage.setItem('maple_api_url', apiUrl);
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', payload: { passcode, deviceName } })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          if (json.error === 'PASSCODE_NOT_SET') {
+            alert('後端尚未設定密碼！請先到 Apps Script「專案設定 → 指令碼屬性」新增 APP_PASSCODE。');
+          } else {
+            alert('密碼錯誤，請重新確認！');
+          }
+        } else {
+          localStorage.setItem('maple_api_token', json.token);
+          document.getElementById('authPasscode').value = '';
+          hideAuthScreen();
+          loadAllData();
+        }
+      } catch (err) {
+        alert('連線失敗，請確認網址正確且 Apps Script 已部署為「所有人可存取」。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '綁定此裝置並進入';
+      }
+    }
+
+    function logoutCurrentDevice() {
+      if (!confirm('確定要解除此裝置綁定並登出嗎？')) return;
+      const savedUrl = localStorage.getItem('maple_api_url') || '';
+      localStorage.removeItem('maple_api_token');
+      localStorage.removeItem('maple_quest_cache');
+      showAuthScreen(savedUrl);
+    }
+
+    // =====================================================================
+    // 2. 怪物圖鑑與家具定義
+    // =====================================================================
+    const MONSTERS = [
+      { id: 'red_snail', name: '紅寶', req: 0, anim: 'anim-snail',
+        svg: `<svg viewBox="0 0 64 64"><path d="M10 49 Q26 44 52 49 Q55 55 12 55 Z" fill="#F6E5B8" stroke="#5C3A21" stroke-width="2.4"/><circle cx="34" cy="34" r="16" fill="#DC3B2B" stroke="#5C3A21" stroke-width="2.4"/><path d="M34 34 m-9 0 a9 9 0 1 0 18 0 a5.5 5.5 0 1 0 -11 0" fill="none" stroke="#F8B4A6" stroke-width="2.4"/><line x1="17" y1="43" x2="12" y2="27" stroke="#5C3A21" stroke-width="2.4"/><line x1="22" y1="43" x2="21" y2="26" stroke="#5C3A21" stroke-width="2.4"/><circle cx="12" cy="26" r="4.8" fill="#FFF" stroke="#5C3A21" stroke-width="2"/><circle cx="21" cy="25" r="4.8" fill="#FFF" stroke="#5C3A21" stroke-width="2"/><circle cx="11" cy="26" r="2" fill="#222"/><circle cx="20" cy="25" r="2" fill="#222"/></svg>` },
+      { id: 'slime', name: '綠水靈', req: 50, anim: 'anim-jump',
+        svg: `<svg viewBox="0 0 64 64"><path d="M13 45 C13 26 24 22 32 22 C40 22 51 26 51 45 C51 53 13 53 13 45 Z" fill="#6BE03B" stroke="#2D6A1E" stroke-width="2.4"/><path d="M32 22 Q36 10 47 14" fill="none" stroke="#2D6A1E" stroke-width="2.4"/><circle cx="48" cy="14" r="3.8" fill="#A6FA72" stroke="#2D6A1E" stroke-width="2"/><circle cx="24" cy="37" r="2.8" fill="#1F4A12"/><circle cx="40" cy="37" r="2.8" fill="#1F4A12"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#1F4A12" stroke-width="2.2"/></svg>` },
+      { id: 'orange_mushroom', name: '菇菇寶貝', req: 115, anim: 'anim-jump',
+        svg: `<svg viewBox="0 0 64 64"><path d="M13 31 C11 49 16 55 32 55 C48 55 53 49 51 31 Z" fill="#F6E8CE" stroke="#5C3A21" stroke-width="2.4"/><path d="M11 32 C11 13 53 13 53 32 Q32 36 11 32 Z" fill="#EC7A1C" stroke="#5C3A21" stroke-width="2.4"/><circle cx="22" cy="23" r="4" fill="#FFD447"/><circle cx="42" cy="24" r="3.5" fill="#FFD447"/><circle cx="32" cy="18" r="2.8" fill="#FFD447"/><circle cx="26" cy="41" r="2.4" fill="#3B2616"/><circle cx="38" cy="41" r="2.4" fill="#3B2616"/><path d="M30 43 Q32 46 34 43" fill="none" stroke="#3B2616" stroke-width="2"/></svg>` },
+      { id: 'ribbon_pig', name: '緞帶肥肥', req: 195, anim: 'anim-trot',
+        svg: `<svg viewBox="0 0 64 64"><rect x="19" y="46" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="27" y="47" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="38" y="46" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="45" y="47" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><path d="M52 34 Q58 30 55 37" fill="none" stroke="#E07A73" stroke-width="2.2"/><ellipse cx="34" cy="36" rx="19" ry="13" fill="#F9B8B2" stroke="#5C3A21" stroke-width="2.4"/><polygon points="22,25 18,18 26,23" fill="#F9B8B2" stroke="#5C3A21" stroke-width="2"/><ellipse cx="15" cy="37" rx="5" ry="4" fill="#EA8C84" stroke="#5C3A21" stroke-width="2"/><circle cx="21" cy="31" r="2.3" fill="#222"/><path d="M35 23 L35 49" stroke="#E03B2D" stroke-width="4"/><path d="M35 23 L28 16 L34 23 L42 16 Z" fill="#E03B2D" stroke="#5C3A21" stroke-width="1.5"/></svg>` },
+      { id: 'monkey', name: '猴子', req: 290, anim: 'anim-biped',
+        svg: `<svg viewBox="0 0 64 64"><path d="M42 44 Q55 40 52 28" fill="none" stroke="#7A4B22" stroke-width="3" stroke-linecap="round"/><rect x="23" y="48" width="5" height="8" rx="2" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><rect x="35" y="48" width="5" height="8" rx="2" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><circle cx="19" cy="23" r="4.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><circle cx="43" cy="23" r="4.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><ellipse cx="31" cy="39" rx="10" ry="11" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2.3"/><circle cx="31" cy="23" r="11.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2.3"/><ellipse cx="31" cy="25" rx="8.5" ry="6.5" fill="#F2CFA5"/><path d="M18 35 Q12 41 19 44" fill="none" stroke="#8B5A2B" stroke-width="3.5" stroke-linecap="round"/><path d="M37 36 Q47 32 44 43" fill="none" stroke="#F7D538" stroke-width="4.5" stroke-linecap="round"/><circle cx="27" cy="23" r="2" fill="#222"/><circle cx="35" cy="23" r="2" fill="#222"/></svg>` },
+      { id: 'pepe', name: '小企鵝王', req: 400, anim: 'anim-slide',
+        svg: `<svg viewBox="0 0 64 64"><ellipse cx="24" cy="52" rx="6" ry="3.2" fill="#F3921F" stroke="#5C3A21" stroke-width="1.8"/><ellipse cx="40" cy="52" rx="6" ry="3.2" fill="#F3921F" stroke="#5C3A21" stroke-width="1.8"/><path d="M18 49 C18 23 24 17 32 17 C40 17 46 23 46 49 Z" fill="#2374C6" stroke="#163E6B" stroke-width="2.4"/><path d="M18 31 L11 40 L17 43" fill="#2374C6" stroke="#163E6B" stroke-width="2"/><path d="M46 31 L53 40 L47 43" fill="#2374C6" stroke="#163E6B" stroke-width="2"/><ellipse cx="32" cy="39" rx="10" ry="11" fill="#FFF"/><polygon points="24,17 28,10 32,15 36,10 40,17" fill="#F7C936" stroke="#5C3A21" stroke-width="1.5"/><polygon points="29,26 35,26 32,30" fill="#F3921F"/><circle cx="27" cy="23" r="2" fill="#111"/><circle cx="37" cy="23" r="2" fill="#111"/></svg>` },
+      { id: 'brown_teddy', name: '褐色發條熊', req: 525, anim: 'anim-biped',
+        svg: `<svg viewBox="0 0 64 64"><rect x="22" y="49" width="6" height="7" rx="2.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="34" y="49" width="6" height="7" rx="2.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="21" cy="16" r="5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="41" cy="16" r="5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="21" y="35" width="20" height="16" rx="8" fill="#8D633A" stroke="#4A2E14" stroke-width="2.3"/><rect x="15" y="37" width="6" height="9" rx="3" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="41" y="37" width="6" height="9" rx="3" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="31" cy="24" r="11.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2.3"/><polygon points="25,36 37,36 31,40" fill="#4BA3E3"/><path d="M46 39 L55 34 L55 45 Z" fill="none" stroke="#6C8EA8" stroke-width="2.5"/><circle cx="27" cy="23" r="2" fill="#222"/><circle cx="35" cy="23" r="2" fill="#222"/></svg>` },
+      { id: 'jr_seal', name: '短牙海豹', req: 665, anim: 'anim-trot',
+        svg: `<svg viewBox="0 0 64 64"><path d="M18 50 L11 45 L14 52 Z" fill="#5CA6DB" stroke="#275C85" stroke-width="2"/><path d="M44 47 L53 45 L49 52 Z" fill="#5CA6DB" stroke="#275C85" stroke-width="2"/><path d="M20 51 C19 31 24 22 32 22 C40 22 45 31 44 51 Z" fill="#6BB6EB" stroke="#275C85" stroke-width="2.4"/><circle cx="32" cy="16.5" r="5.8" fill="#F5A6B8" stroke="#5C3A21" stroke-width="1.8"/><line x1="29" y1="30" x2="29" y2="35" stroke="#FFF" stroke-width="2.2"/><line x1="35" y1="30" x2="35" y2="35" stroke="#FFF" stroke-width="2.2"/><circle cx="28" cy="26" r="2" fill="#111"/><circle cx="36" cy="26" r="2" fill="#111"/></svg>` },
+      { id: 'black_sheep', name: '邪惡綿羊', req: 820, anim: 'anim-trot',
+        svg: `<svg viewBox="0 0 64 64"><polygon points="34,23 30,13 38,17 43,12 43,23" fill="#5B5450" stroke="#222" stroke-width="1.8"/><rect x="23" y="47" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="30" y="48" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="40" y="47" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="47" y="48" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><path d="M18 35 C18 23 26 20 38 20 C49 20 55 26 54 37 C53 46 46 49 36 49 C25 49 18 44 18 35 Z" fill="#5A534E" stroke="#222" stroke-width="2.3"/><ellipse cx="18" cy="36" rx="9" ry="10.5" fill="#E8D8C3" stroke="#4A2E14" stroke-width="2"/><ellipse cx="11" cy="34" rx="2.5" ry="5" transform="rotate(18 11 34)" fill="#D2BEA4" stroke="#4A2E14" stroke-width="1.6"/><path d="M20 26 C26 19 34 25 29 33 C26 36 22 33 24 29" fill="none" stroke="#C99649" stroke-width="3.6" stroke-linecap="round"/><line x1="15" y1="34" x2="19" y2="35" stroke="#222" stroke-width="2"/><path d="M14 42 L9 44 M14 42 L10 47 M14 42 L13 47" stroke="#5BB53B" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'red_drake', name: '噴火龍', req: 1000, anim: 'anim-fly',
+        svg: `<svg viewBox="0 0 64 64"><path d="M42 46 Q56 48 54 38" fill="none" stroke="#D94A2B" stroke-width="4" stroke-linecap="round"/><rect x="22" y="47" width="6" height="8" rx="2" fill="#D94A2B" stroke="#5C1D10" stroke-width="2"/><rect x="34" y="47" width="6" height="8" rx="2" fill="#D94A2B" stroke="#5C1D10" stroke-width="2"/><polygon points="21,26 8,18 17,34" fill="#F29F38" stroke="#5C1D10" stroke-width="2"/><polygon points="43,26 56,18 47,34" fill="#F29F38" stroke="#5C1D10" stroke-width="2"/><path d="M20 48 C18 29 25 19 32 19 C39 19 45 29 44 48 Z" fill="#D94A2B" stroke="#5C1D10" stroke-width="2.4"/><ellipse cx="32" cy="38" rx="8.5" ry="10" fill="#F6E5C6"/><line x1="25" y1="28" x2="39" y2="43" stroke="#FFF" stroke-width="2.5"/><ellipse cx="39" cy="43" rx="4.5" ry="3.5" fill="#F7EFE0" stroke="#5C1D10" stroke-width="1.5"/><circle cx="28" cy="23" r="2" fill="#FFD23F"/><circle cx="36" cy="23" r="2" fill="#FFD23F"/></svg>` }
+    ];
+
+    const FURNITURE = [
+      { id: 'wood_floor', name: '基礎木地板', reqH: 0, w: 60, h: 60, defX: 0, defY: 0, visual: false,
+        svg: `<svg viewBox="0 0 60 60"><rect x="8" y="20" width="44" height="24" rx="4" fill="#C79E6E" stroke="#7A5634" stroke-width="2"/></svg>` },
+      { id: 'wood_window', name: '弓箭手村木窗', reqH: 0, w: 94, h: 94, defX: 7, defY: 8, visual: true,
+        svg: `<svg viewBox="0 0 80 80"><rect x="6" y="6" width="68" height="68" rx="6" fill="#CBE7F5" stroke="#7A5634" stroke-width="5"/><line x1="40" y1="6" x2="40" y2="74" stroke="#7A5634" stroke-width="4"/><line x1="6" y1="40" x2="74" y2="40" stroke="#7A5634" stroke-width="4"/></svg>` },
+      { id: 'cozy_rug', name: '暖呼呼地毯', reqH: 50, w: 210, h: 52, defX: 22, defY: 78, visual: true,
+        svg: `<svg viewBox="0 0 180 46"><ellipse cx="90" cy="23" rx="84" ry="19" fill="#E6B89C" stroke="#B86B35" stroke-width="3"/><ellipse cx="90" cy="23" rx="70" ry="13" fill="none" stroke="#FFFDF9" stroke-width="1.5" stroke-dasharray="4 3"/></svg>` },
+      { id: 'mushroom_lamp', name: '小蘑菇燈', reqH: 115, w: 42, h: 48, defX: 8, defY: 46, visual: true,
+        svg: `<svg viewBox="0 0 40 44"><rect x="15" y="22" width="10" height="16" rx="4" fill="#F7EAD4" stroke="#5C3A21" stroke-width="2"/><path d="M6 23 C6 8 34 8 34 23 Z" fill="#E57A35" stroke="#5C3A21" stroke-width="2"/><circle cx="15" cy="15" r="2.5" fill="#FFE680"/><circle cx="25" cy="16" r="2" fill="#FFE680"/></svg>` },
+      { id: 'lazy_sofa', name: '軟綿綿懶人沙發', reqH: 195, w: 120, h: 68, defX: 34, defY: 56, visual: true,
+        svg: `<svg viewBox="0 0 100 58"><rect x="10" y="16" width="80" height="34" rx="14" fill="#E8D2B5" stroke="#8C6A4A" stroke-width="2.5"/><rect x="6" y="28" width="88" height="22" rx="10" fill="#D9B991" stroke="#8C6A4A" stroke-width="2.5"/></svg>` },
+      { id: 'wood_desk', name: '弓箭手村木書桌', reqH: 290, w: 102, h: 78, defX: 4, defY: 56, visual: true,
+        svg: `<svg viewBox="0 0 90 68"><rect x="6" y="26" width="78" height="10" rx="3" fill="#B57E4C" stroke="#5C3A21" stroke-width="2.5"/><rect x="12" y="36" width="10" height="28" fill="#8C5D34" stroke="#5C3A21" stroke-width="2"/><rect x="68" y="36" width="10" height="28" fill="#8C5D34" stroke="#5C3A21" stroke-width="2"/></svg>` },
+      { id: 'bookshelf', name: '木質書架', reqH: 400, w: 68, h: 118, defX: 78, defY: 36, visual: true,
+        svg: `<svg viewBox="0 0 60 100"><rect x="6" y="6" width="48" height="88" rx="4" fill="#A67243" stroke="#5C3A21" stroke-width="2.5"/><line x1="6" y1="35" x2="54" y2="35" stroke="#5C3A21" stroke-width="2.5"/><line x1="6" y1="65" x2="54" y2="65" stroke="#5C3A21" stroke-width="2.5"/><rect x="12" y="14" width="7" height="20" fill="#7FA876"/><rect x="21" y="16" width="7" height="18" fill="#D97A54"/><rect x="14" y="44" width="8" height="20" fill="#6B9AC4"/></svg>` },
+      { id: 'retro_tv', name: '復古電視機', reqH: 525, w: 60, h: 62, defX: 60, defY: 56, visual: true,
+        svg: `<svg viewBox="0 0 54 56"><line x1="18" y1="14" x2="10" y2="4" stroke="#5C3A21" stroke-width="2"/><line x1="34" y1="14" x2="42" y2="4" stroke="#5C3A21" stroke-width="2"/><rect x="6" y="14" width="42" height="32" rx="6" fill="#8C5832" stroke="#4A2E14" stroke-width="2.5"/><rect x="11" y="19" width="24" height="22" rx="3" fill="#B8D4CE"/></svg>` },
+      { id: 'rainbow_window', name: '窗外彩虹風景', reqH: 665, w: 94, h: 94, defX: 7, defY: 8, visual: true,
+        svg: `<svg viewBox="0 0 80 80"><rect x="6" y="6" width="68" height="68" rx="6" fill="#DDF2FC" stroke="#7A5634" stroke-width="5"/><path d="M12 58 A30 30 0 0 1 68 58" fill="none" stroke="#F28B82" stroke-width="4"/><path d="M16 58 A26 26 0 0 1 64 58" fill="none" stroke="#FDD663" stroke-width="4"/><path d="M20 58 A22 22 0 0 1 60 58" fill="none" stroke="#81C995" stroke-width="4"/><line x1="40" y1="6" x2="40" y2="74" stroke="#7A5634" stroke-width="4"/><line x1="6" y1="40" x2="74" y2="40" stroke="#7A5634" stroke-width="4"/></svg>` }
+    ];
+
+    // =====================================================================
+    // 3. 全域狀態與同步
+    // =====================================================================
+    let APP_DATA = {
+      todayStr: new Date().toISOString().slice(0, 10),
+      currentMonth: new Date().toISOString().slice(0, 7),
+      tasks: [],
+      categories: DEFAULT_BIG_CATS.map(b => ({ bigCat: b, subCat: '' })),
+      focusLogs: [],
+      completedHistory: [],
+      gameState: {
+        activeMonsters: '["red_snail"]',
+        activeFurniture: '["wood_floor","wood_window"]',
+        totalCompletedOffset: '0',
+        lifetimeFocusMinutes: '0',
+        layoutJson: '{}'
+      }
+    };
+    let currentFilter = 'all';
+    let openBigCats = {};
+    let currentQuestType = 'general';
+    let currentDexTab = 'monsters';
+    let timerMode = 'select';
+    let timerInterval = null;
+    let isNewBigCatMode = false;
+    let isHouseEditMode = false;
+
+    function setSyncBadge(txt) { document.getElementById('syncBadge').textContent = txt; }
+    function saveLocalCache() { try { localStorage.setItem('maple_quest_cache', JSON.stringify(APP_DATA)); } catch(e) {} }
+
+    async function loadAllData() {
+      const { apiUrl, token } = getAuthConfig();
+      if (!apiUrl || !token) {
+        showAuthScreen(apiUrl);
+        return;
+      }
+      setSyncBadge('同步中...');
+      try {
+        const res = await callApi('getAllData');
+        APP_DATA = res.data;
+        saveLocalCache();
+        setSyncBadge('已同步');
+        setTimeout(() => setSyncBadge(''), 1500);
+        renderAll();
+      } catch (err) {
+        setSyncBadge('');
+      }
+    }
+
+    function bgSync(action, payload) {
+      setSyncBadge('儲存中...');
+      callApi(action, payload)
+        .then(() => setSyncBadge(''))
+        .catch(() => setSyncBadge(''));
+    }
+
+    window.onload = function() {
+      const { apiUrl, token } = getAuthConfig();
+      if (!apiUrl || !token) {
+        showAuthScreen(apiUrl);
+      } else {
+        const cached = localStorage.getItem('maple_quest_cache');
+        if (cached) {
+          try { APP_DATA = JSON.parse(cached); renderAll(); } catch(e) {}
+        }
+        loadAllData();
+      }
+      restoreRunningTimer();
+      setInterval(moveMonstersRandomly, 3200);
+    };
+
+    function renderAll() {
+      renderScrollPage();
+      renderTimerOptions();
+      renderInventoryPage();
+      renderHousePage();
+      renderReportPage();
+    }
+
+    // =====================================================================
+    // 4. 分頁切換與任務卷軸
+    // =====================================================================
+    function switchPage(pageId, title, btnEl) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('headerTitle').textContent = title;
+      document.getElementById('fabBtn').style.display = (pageId === 'scroll') ? 'flex' : 'none';
+    }
+
+    function setFilter(filterKey, el) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderScrollPage();
+    }
+
+    function getTaskFocusMinutes(taskId) {
+      return APP_DATA.focusLogs
+        .filter(l => String(l.taskId) === String(taskId))
+        .reduce((sum, l) => sum + Number(l.minutes || 0), 0);
+    }
+
+    function renderScrollPage() {
+      const container = document.getElementById('scrollContent');
+      container.innerHTML = '';
+
+      if (currentFilter === 'done') {
+        const allDone = [...APP_DATA.completedHistory].reverse();
+        if (allDone.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:32px;">目前無已完成任務</div>';
+          return;
+        }
+        const topAction = document.createElement('div');
+        topAction.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;';
+        topAction.innerHTML = `
+          <span style="font-size:13.5px; color:var(--text-sub);">共 ${allDone.length} 項已完成</span>
+          <button class="txt-btn danger" onclick="clearAllCompletedManual()">全部清空</button>`;
+        container.appendChild(topAction);
+
+        allDone.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'task-row';
+          div.innerHTML = `
+            <div class="task-top" style="align-items:center;">
+              <div class="check-circle checked" onclick="restoreTask('${item.id}')" title="取消完成恢復任務">✓</div>
+              <div class="task-main" style="text-decoration:line-through;color:var(--text-sub);">
+                ${escapeHtml(item.title)} <span class="task-date-tag">（${item.completedDate}）</span>
+              </div>
+              <button class="txt-btn danger" style="padding:3px 9px;font-size:12px;" onclick="deleteCompletedSingle('${item.id}')">刪除</button>
+            </div>`;
+          container.appendChild(div);
+        });
+        return;
+      }
+
+      if (currentFilter === 'dungeon') {
+        const dungeons = APP_DATA.tasks.filter(t => t.isDungeon);
+        if (dungeons.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:32px;">尚未建立任何修煉副本任務</div>';
+          return;
+        }
+        dungeons.forEach(t => {
+          const roundMins = Number(t.roundMinutes || 0);
+          const monthMins = getTaskFocusMinutes(t.id);
+          const goalH = Number(t.monthlyGoalHours || 0);
+          const card = document.createElement('div');
+          card.className = 'special-card';
+          card.innerHTML = `
+            <div style="font-size:16.5px;font-weight:700;">${escapeHtml(t.title)}</div>
+            <div style="font-size:13px;color:var(--text-sub);margin-top:3px;">
+              ${t.bigCat}${t.subCat ? ' / ' + t.subCat : ''}${goalH > 0 ? ` ｜ 本月目標：${goalH} 小時` : ''}
+            </div>
+            <div class="dungeon-stats">
+              <div>
+                <div class="stat-box-label">本輪累積時間</div>
+                <div class="stat-box-val">${formatMins(roundMins)}</div>
+              </div>
+              <div>
+                <div class="stat-box-label">本月累積時間</div>
+                <div class="stat-box-val">${formatMins(monthMins)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button class="txt-btn" onclick="resetDungeon('${t.id}')">歸零刷新本輪</button>
+              <button class="txt-btn primary" onclick="quickLogDungeon('${t.id}', '${t.bigCat}', '${t.subCat || ''}', '${escapeHtml(t.title)}')">＋手動補登</button>
+            </div>`;
+          container.appendChild(card);
+        });
+        return;
+      }
+
+      if (currentFilter === 'job') {
+        const jobs = APP_DATA.tasks.filter(t => t.isJobChange);
+        if (jobs.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:32px;">尚未建立轉職大目標（新增任務時勾選「啟用階段步驟」即可加入）</div>';
+          return;
+        }
+        jobs.forEach(t => {
+          let steps = [];
+          try { steps = JSON.parse(t.stepsJson || '[]'); } catch(e) {}
+          const doneCnt = steps.filter(s => s.done).length;
+          const pct = steps.length ? Math.round((doneCnt / steps.length) * 100) : 0;
+
+          const card = document.createElement('div');
+          card.className = 'special-card';
+          let stepsHtml = steps.map((s, idx) => `
+            <div class="step-item">
+              <div class="step-left">
+                <div class="check-circle ${s.done ? 'checked' : ''}" onclick="toggleStep('${t.id}', ${idx})">${s.done ? '✓' : ''}</div>
+                <span style="${s.done ? 'text-decoration:line-through;color:var(--text-sub);' : ''}">${escapeHtml(s.text)}</span>
+              </div>
+              <div class="step-mini-actions">
+                <button class="mini-icon-btn" onclick="editStep('${t.id}', ${idx})">改</button>
+                <button class="mini-icon-btn del" onclick="deleteStep('${t.id}', ${idx})">刪</button>
+              </div>
+            </div>`).join('');
+
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:16.5px;font-weight:700;">${escapeHtml(t.title)}</div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--maple-main);">${doneCnt} / ${steps.length} 步</div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="step-timeline">${stepsHtml || '<div style="font-size:13.5px;color:var(--text-sub);">尚未拆解步驟</div>'}</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;">
+              <button class="txt-btn" onclick="addManualStep('${t.id}')">＋新增步驟</button>
+              <button class="txt-btn" onclick="copyAiStepPrompt('${escapeHtml(t.title)}')">✨ 複製AI拆解指令</button>
+              <button class="txt-btn primary" onclick="pasteAiSteps('${t.id}')">貼上匯入步驟</button>
+            </div>`;
+          container.appendChild(card);
+        });
+        return;
+      }
+
+      let filteredTasks = APP_DATA.tasks.filter(t => {
+        if (currentFilter === 'main') return t.questType === 'main';
+        if (currentFilter === 'side') return t.questType === 'side';
+        if (currentFilter === 'daily') return Boolean(t.dueDate);
+        return true;
+      });
+
+      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
+      bigCats.forEach(bCat => {
+        const catTasks = filteredTasks.filter(t => t.bigCat === bCat);
+        if (currentFilter !== 'all' && catTasks.length === 0) return;
+
+        const isOpen = Boolean(openBigCats[bCat]);
+        const card = document.createElement('div');
+        card.className = 'cat-card' + (isOpen ? ' open' : '');
+
+        const directTasks = catTasks.filter(t => !t.subCat);
+        const subCats = [...new Set([
+          ...APP_DATA.categories.filter(c => c.bigCat === bCat && c.subCat).map(c => c.subCat),
+          ...catTasks.filter(t => t.subCat).map(t => t.subCat)
+        ])];
+
+        let bodyHtml = directTasks.map(t => renderSingleTaskRow(t)).join('');
+        subCats.forEach(sCat => {
+          const sTasks = catTasks.filter(t => t.subCat === sCat);
+          if (currentFilter !== 'all' && sTasks.length === 0) return;
+          bodyHtml += `
+            <div class="subcat-box">
+              <div class="subcat-header">${escapeHtml(sCat)}（${sTasks.length}）</div>
+              ${sTasks.map(t => renderSingleTaskRow(t)).join('') || '<div style="font-size:13.5px;color:var(--text-sub);">尚無待辦項目</div>'}
+            </div>`;
+        });
+        if (!bodyHtml) bodyHtml = '<div style="font-size:13.5px;color:var(--text-sub);text-align:center;padding:8px 0;">此分類目前無待辦項目</div>';
+
+        card.innerHTML = `
+          <div class="cat-header" onclick="toggleBigCat('${bCat}')">
+            <div>
+              <span class="cat-title">${escapeHtml(bCat)}</span>
+              <span class="cat-count">(${catTasks.length})</span>
+            </div>
+            <div class="cat-arrow">▼</div>
+          </div>
+          <div class="cat-body">${bodyHtml}</div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleBigCat(bCat) { openBigCats[bCat] = !openBigCats[bCat]; renderScrollPage(); }
+
+    function renderSingleTaskRow(t) {
+      let datePart = '';
+      if (t.dueDate) {
+        const formatted = String(t.dueDate).replace(/-/g, '/');
+        const isOverdue = String(t.dueDate) < APP_DATA.todayStr;
+        datePart = `<span class="task-date-tag ${isOverdue ? 'overdue' : ''}">（${formatted}）</span>`;
+      }
+      let icons = [];
+      if (t.questType === 'main') icons.push('🔥');
+      if (t.questType === 'side') icons.push('🌱');
+      if (t.isDungeon) icons.push('⏱️');
+      if (t.isJobChange) icons.push('🎯');
+      if (t.isInventory) icons.push('🧳');
+      const iconsHtml = icons.length ? `<div class="task-icons-row">${icons.map(i => `<span>${i}</span>`).join('')}</div>` : '';
+
+      return `
+        <div class="task-row">
+          <div class="task-top">
+            <div class="check-circle" onclick="completeTask('${t.id}')"></div>
+            <div class="task-main" onclick="toggleDetail('det-${t.id}')">
+              <div class="task-title-line">${escapeHtml(t.title)}${datePart}</div>
+              ${iconsHtml}
+            </div>
+          </div>
+          <div class="task-detail" id="det-${t.id}">
+            ${t.note ? `<div>備註：${escapeHtml(t.note)}</div>` : ''}
+            ${t.linkUrl ? `<div style="margin-top:5px;"><a href="${t.linkUrl}" target="_blank" style="color:var(--maple-main);font-weight:700;">開啟地圖或雲端檔案連結 ↗</a></div>` : ''}
+            <div class="detail-actions">
+              <button class="txt-btn" onclick="openEditTask('${t.id}')">編輯</button>
+              <button class="txt-btn danger" onclick="deleteTask('${t.id}')">刪除</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function toggleDetail(id) { const el = document.getElementById(id); if (el) el.classList.toggle('open'); }
+    function selectQuestType(val) { currentQuestType = val; document.querySelectorAll('.radio-chip').forEach(c => c.classList.toggle('selected', c.dataset.val === val)); }
+    function toggleDungeonFields() { document.getElementById('dungeonExtraFields').style.display = document.getElementById('fIsDungeon').checked ? 'block' : 'none'; }
+    function toggleInventoryFields() { document.getElementById('inventoryExtraFields').style.display = document.getElementById('fIsInventory').checked ? 'block' : 'none'; }
+    function openModal(id) { document.body.classList.add('modal-open'); document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.body.classList.remove('modal-open'); document.getElementById(id).classList.remove('open'); }
+
+    function openTaskModal() {
+      document.getElementById('modalTitle').textContent = '新增任務';
+      document.getElementById('editTaskId').value = '';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fDueDate').value = '';
+      document.getElementById('fIsDungeon').checked = false;
+      document.getElementById('fMonthlyGoalHours').value = '0';
+      document.getElementById('fIsJobChange').checked = false;
+      document.getElementById('fIsInventory').checked = false;
+      document.getElementById('fLinkUrl').value = '';
+      document.getElementById('fExpireDate').value = '';
+      document.getElementById('fNote').value = '';
+      selectQuestType('general');
+      toggleDungeonFields();
+      toggleInventoryFields();
+      populateBigCatSelect();
+      openModal('taskModal');
+    }
+
+    function openEditTask(taskId) {
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (!t) return;
+      openTaskModal();
+      document.getElementById('modalTitle').textContent = '編輯任務';
+      document.getElementById('editTaskId').value = t.id;
+      document.getElementById('fTitle').value = t.title;
+      document.getElementById('fBigCat').value = t.bigCat;
+      updateSubCatOptions();
+      document.getElementById('fSubCat').value = t.subCat || '';
+      selectQuestType(t.questType || 'general');
+      document.getElementById('fDueDate').value = t.dueDate || '';
+      document.getElementById('fIsDungeon').checked = Boolean(t.isDungeon);
+      document.getElementById('fMonthlyGoalHours').value = t.monthlyGoalHours || 0;
+      document.getElementById('fIsJobChange').checked = Boolean(t.isJobChange);
+      document.getElementById('fIsInventory').checked = Boolean(t.isInventory);
+      document.getElementById('fLinkUrl').value = t.linkUrl || '';
+      document.getElementById('fExpireDate').value = t.expireDate || '';
+      document.getElementById('fNote').value = t.note || '';
+      toggleDungeonFields();
+      toggleInventoryFields();
+    }
+
+    function populateBigCatSelect() {
+      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
+      document.getElementById('fBigCat').innerHTML = bigCats.map(b => `<option value="${b}">${b}</option>`).join('');
+      updateSubCatOptions();
+    }
+
+    function updateSubCatOptions() {
+      const bCat = document.getElementById('fBigCat').value;
+      const subs = APP_DATA.categories.filter(c => c.bigCat === bCat && c.subCat).map(c => c.subCat);
+      document.getElementById('fSubCat').innerHTML = '<option value="">（不選小類）</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function submitTaskForm() {
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) return alert('請輸入任務標題');
+      const existingId = document.getElementById('editTaskId').value;
+      const oldTask = existingId ? APP_DATA.tasks.find(x => String(x.id) === String(existingId)) : null;
+
+      const taskObj = {
+        id: existingId || ('t_' + Date.now()),
+        title,
+        bigCat: document.getElementById('fBigCat').value,
+        subCat: document.getElementById('fSubCat').value,
+        questType: currentQuestType,
+        dueDate: document.getElementById('fDueDate').value,
+        isDungeon: document.getElementById('fIsDungeon').checked,
+        roundMinutes: oldTask ? oldTask.roundMinutes : 0,
+        monthlyGoalHours: Number(document.getElementById('fMonthlyGoalHours').value || 0),
+        isJobChange: document.getElementById('fIsJobChange').checked,
+        stepsJson: oldTask ? oldTask.stepsJson : '[]',
+        isInventory: document.getElementById('fIsInventory').checked,
+        linkUrl: document.getElementById('fLinkUrl').value.trim(),
+        expireDate: document.getElementById('fExpireDate').value,
+        note: document.getElementById('fNote').value.trim(),
+        createdAt: oldTask ? oldTask.createdAt : new Date().toISOString()
+      };
+
+      if (existingId) {
+        const idx = APP_DATA.tasks.findIndex(x => String(x.id) === String(existingId));
+        if (idx >= 0) APP_DATA.tasks[idx] = taskObj;
+      } else {
+        APP_DATA.tasks.push(taskObj);
+      }
+      saveLocalCache();
+      closeModal('taskModal');
+      renderAll();
+      bgSync('saveTask', taskObj);
+    }
+
+    function completeTask(id) {
+      const idx = APP_DATA.tasks.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+      const t = APP_DATA.tasks[idx];
+      const backupJson = JSON.stringify(t);
+      APP_DATA.tasks.splice(idx, 1);
+      APP_DATA.completedHistory.push({
+        id: t.id, title: t.title, bigCat: t.bigCat, subCat: t.subCat,
+        questType: t.questType, dueDate: t.dueDate,
+        completedDate: APP_DATA.todayStr, completedMonth: APP_DATA.currentMonth, backupJson
+      });
+      APP_DATA.gameState.totalCompletedOffset = String(Number(APP_DATA.gameState.totalCompletedOffset || 0) + 1);
+      saveLocalCache();
+      renderAll();
+      bgSync('completeTask', { taskId: id, fullBackupJson: backupJson });
+    }
+
+    function restoreTask(id) {
+      const idx = APP_DATA.completedHistory.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+      const h = APP_DATA.completedHistory[idx];
+      let restoredObj = null;
+      try { if (h.backupJson) restoredObj = JSON.parse(h.backupJson); } catch(e) {}
+      if (!restoredObj) {
+        restoredObj = {
+          id: h.id, title: h.title, bigCat: h.bigCat, subCat: h.subCat,
+          questType: h.questType, dueDate: h.dueDate, isDungeon: false, roundMinutes: 0,
+          monthlyGoalHours: 0, isJobChange: false, stepsJson: '[]', isInventory: false, linkUrl: '', expireDate: '', note: ''
+        };
+      }
+      APP_DATA.completedHistory.splice(idx, 1);
+      APP_DATA.tasks.push(restoredObj);
+      APP_DATA.gameState.totalCompletedOffset = String(Math.max(0, Number(APP_DATA.gameState.totalCompletedOffset || 0) - 1));
+      saveLocalCache();
+      renderAll();
+      bgSync('restoreTask', { taskId: id });
+    }
+
+    function deleteCompletedSingle(id) {
+      if (!confirm('確定要從已完成列表刪除此紀錄嗎？（不影響永久任務總數）')) return;
+      APP_DATA.completedHistory = APP_DATA.completedHistory.filter(x => String(x.id) !== String(id));
+      saveLocalCache();
+      renderAll();
+      bgSync('deleteCompletedItem', { taskId: id });
+    }
+
+    function clearAllCompletedManual() {
+      if (!confirm('確定要清空「已完成」列表嗎？（不影響月報統計與永久任務總數）')) return;
+      APP_DATA.completedHistory = [];
+      saveLocalCache();
+      renderAll();
+      bgSync('clearAllCompleted');
+    }
+
+    function deleteTask(id) {
+      if (!confirm('確定要刪除此任務嗎？')) return;
+      APP_DATA.tasks = APP_DATA.tasks.filter(x => String(x.id) !== String(id));
+      saveLocalCache();
+      renderAll();
+      bgSync('deleteTask', { taskId: id });
+    }
+
+    function toggleStep(taskId, idx) {
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (!t) return;
+      const steps = JSON.parse(t.stepsJson || '[]');
+      steps[idx].done = !steps[idx].done;
+      t.stepsJson = JSON.stringify(steps);
+      saveLocalCache();
+      renderAll();
+      bgSync('saveTask', t);
+      if (steps.length > 0 && steps.every(s => s.done)) {
+        setTimeout(() => {
+          if (confirm(`「${t.title}」的所有步驟都已完成！是否將此轉職任務標記為已完成？`)) completeTask(taskId);
+        }, 120);
+      }
+    }
+
+    function addManualStep(taskId) {
+      const txt = prompt('輸入下一步驟內容：');
+      if (!txt || !txt.trim()) return;
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      const steps = JSON.parse(t.stepsJson || '[]');
+      steps.push({ text: txt.trim(), done: false });
+      t.stepsJson = JSON.stringify(steps);
+      saveLocalCache();
+      renderAll();
+      bgSync('saveTask', t);
+    }
+
+    function editStep(taskId, idx) {
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (!t) return;
+      const steps = JSON.parse(t.stepsJson || '[]');
+      const nextTxt = prompt('修改步驟內容：', steps[idx].text);
+      if (!nextTxt || !nextTxt.trim()) return;
+      steps[idx].text = nextTxt.trim();
+      t.stepsJson = JSON.stringify(steps);
+      saveLocalCache();
+      renderAll();
+      bgSync('saveTask', t);
+    }
+
+    function deleteStep(taskId, idx) {
+      if (!confirm('確定要刪除此步驟嗎？')) return;
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (!t) return;
+      const steps = JSON.parse(t.stepsJson || '[]');
+      steps.splice(idx, 1);
+      t.stepsJson = JSON.stringify(steps);
+      saveLocalCache();
+      renderAll();
+      bgSync('saveTask', t);
+    }
+
+    function copyAiStepPrompt(goalTitle) {
+      const promptText = `請幫我把這個大目標拆解成 5 個具體可執行的小步驟，每行一個步驟、不要加編號或廢話：\n大目標：${goalTitle}`;
+      navigator.clipboard.writeText(promptText).then(() => alert('已複製 AI 拆解指令！貼給 Gemini 生成 5 個步驟後，再回來按「貼上匯入步驟」。'));
+    }
+
+    function pasteAiSteps(taskId) {
+      const raw = prompt('請貼上 AI 生成的步驟文字（每行一個步驟）：');
+      if (!raw || !raw.trim()) return;
+      const lines = raw.split('\n').map(s => s.replace(/^[\d\.\-\*\s]+/, '').trim()).filter(Boolean);
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      const steps = JSON.parse(t.stepsJson || '[]');
+      lines.forEach(l => steps.push({ text: l, done: false }));
+      t.stepsJson = JSON.stringify(steps);
+      saveLocalCache();
+      renderAll();
+      bgSync('saveTask', t);
+    }
+
+    // =====================================================================
+    // 5. 修練計時器
+    // =====================================================================
+    function switchTimerMode(mode) {
+      timerMode = mode;
+      document.getElementById('tabSelectMode').classList.toggle('active', mode === 'select');
+      document.getElementById('tabFreeMode').classList.toggle('active', mode === 'free');
+      document.getElementById('timerSelectBox').style.display = (mode === 'select') ? 'block' : 'none';
+      document.getElementById('timerFreeBox').style.display = (mode === 'free') ? 'block' : 'none';
+    }
+
+    function renderTimerOptions() {
+      const dungeons = APP_DATA.tasks.filter(t => t.isDungeon);
+      const dungeonOpts = dungeons.map(t => `<option value="task|${t.bigCat}|${t.subCat || ''}|${t.title}|${t.id}">${t.title}（${t.bigCat}）</option>`);
+      document.getElementById('timerTargetSelect').innerHTML = dungeonOpts.join('') || '<option value="">尚未建立修煉副本（請改用自由輸入文字）</option>';
+      document.getElementById('manualTargetSelect').innerHTML = '<option value="free|自由修練||自由修練|">自由輸入項目</option>' + dungeonOpts.join('');
+    }
+
+    function pushOptimisticFocusLog(logObj) {
+      const logEntry = {
+        logId: 'log_' + Date.now(),
+        date: APP_DATA.todayStr,
+        yearMonth: APP_DATA.currentMonth,
+        taskId: logObj.taskId || '',
+        bigCat: logObj.bigCat || '自由修練',
+        subCat: logObj.subCat || '',
+        label: logObj.label || '',
+        minutes: Number(logObj.minutes || 0)
+      };
+      APP_DATA.focusLogs.push(logEntry);
+      APP_DATA.gameState.lifetimeFocusMinutes = String(Number(APP_DATA.gameState.lifetimeFocusMinutes || 0) + logEntry.minutes);
+      if (logEntry.taskId) {
+        const t = APP_DATA.tasks.find(x => String(x.id) === String(logEntry.taskId));
+        if (t) t.roundMinutes = Number(t.roundMinutes || 0) + logEntry.minutes;
+      }
+      saveLocalCache();
+      renderAll();
+      bgSync('addFocusLog', logEntry);
+    }
+
+    function toggleTimer() {
+      const startTs = localStorage.getItem('maple_timer_start');
+      if (!startTs) {
+        if (timerMode === 'select' && !document.getElementById('timerTargetSelect').value) {
+          return alert('目前沒有修煉副本項目，請切換到「自由輸入文字」開始計時！');
+        }
+        localStorage.setItem('maple_timer_start', String(Date.now()));
+        startClockTick();
+      } else {
+        const elapsedSec = Math.floor((Date.now() - Number(startTs)) / 1000);
+        const mins = Math.floor(elapsedSec / 60);
+        localStorage.removeItem('maple_timer_start');
+        clearInterval(timerInterval);
+        document.getElementById('clockDisplay').textContent = '00:00:00';
+        document.getElementById('timerMainBtn').textContent = '開始專注計時';
+        if (mins < 1) return alert(`本次計時僅 ${elapsedSec} 秒（未滿 1 分鐘），不列入計時紀錄。`);
+
+        let logObj = { minutes: mins };
+        if (timerMode === 'free') {
+          logObj.bigCat = '自由修練';
+          logObj.label = document.getElementById('timerFreeInput').value.trim() || '自由閱讀修練';
+        } else {
+          const parts = document.getElementById('timerTargetSelect').value.split('|');
+          logObj.bigCat = parts[1]; logObj.subCat = parts[2]; logObj.label = parts[3]; logObj.taskId = parts[4] || '';
+        }
+        pushOptimisticFocusLog(logObj);
+        alert(`修練完成！已紀錄 ${mins} 分鐘。`);
+      }
+    }
+
+    function restoreRunningTimer() { if (localStorage.getItem('maple_timer_start')) startClockTick(); }
+
+    function startClockTick() {
+      document.getElementById('timerMainBtn').textContent = '結束並紀錄時間';
+      const update = () => {
+        const start = Number(localStorage.getItem('maple_timer_start') || Date.now());
+        const sec = Math.floor((Date.now() - start) / 1000);
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('clockDisplay').textContent = `${h}:${m}:${s}`;
+      };
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
+
+    function openManualLogModal() {
+      document.getElementById('manualMinutes').value = '';
+      document.getElementById('manualFreeLabel').value = '';
+      openModal('manualLogModal');
+    }
+
+    function quickLogDungeon(taskId, bigCat, subCat, title) {
+      const mins = prompt(`為「${title}」手動補登幾分鐘？`);
+      if (!mins || isNaN(mins) || Number(mins) <= 0) return;
+      pushOptimisticFocusLog({ taskId, bigCat, subCat, label: title, minutes: Number(mins) });
+    }
+
+    function resetDungeon(taskId) {
+      if (!confirm('確定要將此副本的「本輪累積時間」歸零重新計算嗎？（月報與終身總專注時數不受影響）')) return;
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (t) t.roundMinutes = 0;
+      saveLocalCache();
+      renderAll();
+      bgSync('resetDungeonRound', { taskId });
+    }
+
+    function submitManualLog() {
+      const mins = Number(document.getElementById('manualMinutes').value);
+      if (!mins || mins <= 0) return alert('請輸入正確分鐘數');
+      const parts = document.getElementById('manualTargetSelect').value.split('|');
+      const customLabel = document.getElementById('manualFreeLabel').value.trim();
+      closeModal('manualLogModal');
+      pushOptimisticFocusLog({ bigCat: parts[1], subCat: parts[2], label: customLabel || parts[3], taskId: parts[4] || '', minutes: mins });
+    }
+
+    // =====================================================================
+    // 6. 道具背包與怪物小屋
+    // =====================================================================
+    function renderInventoryPage() {
+      const invTasks = APP_DATA.tasks.filter(t => t.isInventory);
+      const activeList = invTasks.filter(t => !t.expireDate || String(t.expireDate) >= APP_DATA.todayStr);
+      const expiredList = invTasks.filter(t => t.expireDate && String(t.expireDate) < APP_DATA.todayStr);
+
+      document.getElementById('activeInventoryList').innerHTML = activeList.map(t => `
+        <div class="special-card">
+          <div style="font-size:16px;font-weight:700;">${escapeHtml(t.title)}</div>
+          ${t.expireDate ? `<div style="font-size:13px;color:var(--text-sub);margin-top:3px;">有效期限至：${t.expireDate}</div>` : ''}
+          ${t.note ? `<div style="font-size:14px;margin-top:6px;">${escapeHtml(t.note)}</div>` : ''}
+          ${t.linkUrl ? `<div style="margin-top:9px;"><a href="${t.linkUrl}" target="_blank" class="txt-btn primary" style="text-decoration:none;display:inline-block;">開啟地圖 / 票券連結 ↗</a></div>` : ''}
+        </div>`).join('') || '<div style="font-size:14px;color:var(--text-sub);">目前無有效票券或地點連結</div>';
+
+      document.getElementById('expiredInventoryList').innerHTML = expiredList.map(t => `
+        <div class="task-row" style="opacity:0.65;">
+          <div style="font-size:14.5px;font-weight:600;">${escapeHtml(t.title)}（已於 ${t.expireDate} 過期）</div>
+        </div>`).join('') || '<div style="font-size:13.5px;color:var(--text-sub);">無過期歸檔項目</div>';
+    }
+
+    function getTotalCompletedCount() { return Math.max(Number(APP_DATA.gameState.totalCompletedOffset || 0), APP_DATA.completedHistory.length); }
+    function getLifetimeHours() {
+      const savedMins = Number(APP_DATA.gameState.lifetimeFocusMinutes || 0);
+      const logMins = APP_DATA.focusLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
+      return Math.max(savedMins, logMins) / 60;
+    }
+    function getHouseLayout() { try { return JSON.parse(APP_DATA.gameState.layoutJson || '{}'); } catch(e) { return {}; } }
+
+    function toggleHouseEditMode() {
+      isHouseEditMode = !isHouseEditMode;
+      const stage = document.getElementById('houseStage');
+      const btn = document.getElementById('houseEditBtn');
+      stage.classList.toggle('edit-mode', isHouseEditMode);
+      btn.classList.toggle('active', isHouseEditMode);
+      btn.textContent = isHouseEditMode ? '完成擺設' : '調整擺設';
+      if (!isHouseEditMode) bgSync('saveGameState', { key: 'layoutJson', valueStr: JSON.stringify(getHouseLayout()) });
+    }
+
+    function bindDraggableElement(el, layoutKey) {
+      let startX, startY, origLeftPct, origTopPct;
+      el.addEventListener('pointerdown', (e) => {
+        if (!isHouseEditMode) return;
+        e.stopPropagation();
+        el.setPointerCapture(e.pointerId);
+        const rect = document.getElementById('houseStage').getBoundingClientRect();
+        startX = e.clientX; startY = e.clientY;
+        origLeftPct = parseFloat(el.style.left) || 10; origTopPct = parseFloat(el.style.top) || 50;
+
+        const onMove = (mv) => {
+          const nextX = Math.max(0, Math.min(85, origLeftPct + ((mv.clientX - startX) / rect.width) * 100));
+          const nextY = Math.max(2, Math.min(84, origTopPct + ((mv.clientY - startY) / rect.height) * 100));
+          el.style.left = nextX.toFixed(1) + '%'; el.style.top = nextY.toFixed(1) + '%';
+        };
+        const onUp = () => {
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+          const layout = getHouseLayout();
+          layout[layoutKey] = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+          APP_DATA.gameState.layoutJson = JSON.stringify(layout);
+          saveLocalCache();
+        };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function switchDexTab(tab) {
+      currentDexTab = tab;
+      document.getElementById('dexMonsterTab').classList.toggle('active', tab === 'monsters');
+      document.getElementById('dexFurnTab').classList.toggle('active', tab === 'furniture');
+      renderHousePage();
+    }
+
+    function renderHousePage() {
+      let activeMonsters = [], activeFurniture = [];
+      try { activeMonsters = JSON.parse(APP_DATA.gameState.activeMonsters || '["red_snail"]'); } catch(e) {}
+      try { activeFurniture = JSON.parse(APP_DATA.gameState.activeFurniture || '["wood_floor","wood_window"]'); } catch(e) {}
+      const layout = getHouseLayout();
+
+      const furnContainer = document.getElementById('houseFurnitureLayers');
+      furnContainer.innerHTML = '';
+      activeFurniture.forEach(fid => {
+        const f = FURNITURE.find(x => x.id === fid);
+        if (!f || !f.visual) return;
+        const pos = layout['f_' + fid] || { x: f.defX, y: f.defY };
+        const div = document.createElement('div');
+        div.className = 'furn-layer';
+        div.style.cssText = `left:${pos.x}%; top:${pos.y}%; width:${f.w}px; height:${f.h}px;`;
+        div.innerHTML = f.svg;
+        bindDraggableElement(div, 'f_' + fid);
+        furnContainer.appendChild(div);
+      });
+
+      const monContainer = document.getElementById('houseMonsterLayers');
+      monContainer.innerHTML = '';
+      const defCoords = [{ x: 14, y: 66 }, { x: 34, y: 74 }, { x: 54, y: 68 }, { x: 70, y: 75 }, { x: 24, y: 58 }];
+      activeMonsters.slice(0, 5).forEach((mid, idx) => {
+        const m = MONSTERS.find(x => x.id === mid);
+        if (!m) return;
+        const pos = layout['m_' + mid] || defCoords[idx];
+        const div = document.createElement('div');
+        div.className = `monster-actor ${m.anim}`;
+        div.dataset.mid = mid;
+        div.style.cssText = `left:${pos.x}%; top:${pos.y}%;`;
+        div.innerHTML = m.svg;
+        bindDraggableElement(div, 'm_' + mid);
+        monContainer.appendChild(div);
+      });
+
+      const grid = document.getElementById('dexGrid');
+      const hint = document.getElementById('dexSubHint');
+
+      if (currentDexTab === 'monsters') {
+        const totalDone = getTotalCompletedCount();
+        hint.textContent = `累積完成 ${totalDone} 任務（最多放 5 隻）`;
+        grid.innerHTML = MONSTERS.map(m => {
+          const unlocked = totalDone >= m.req;
+          const equipped = activeMonsters.includes(m.id);
+          return `
+            <div class="dex-item ${unlocked ? '' : 'locked'} ${equipped ? 'equipped' : ''}" onclick="toggleEquipMonster('${m.id}', ${unlocked})">
+              <div class="dex-art" style="width:56px;height:56px;margin:0 auto;">${m.svg}</div>
+              <div class="dex-name">${m.name}</div>
+              <div class="dex-req">${unlocked ? (equipped ? '出戰中' : '點擊派駐') : `需 ${m.req} 任務`}</div>
+            </div>`;
+        }).join('');
+      } else {
+        const lifeHours = getLifetimeHours();
+        hint.textContent = `累積專注 ${lifeHours.toFixed(1)} 小時`;
+        grid.innerHTML = FURNITURE.map(f => {
+          const unlocked = lifeHours >= f.reqH;
+          const equipped = activeFurniture.includes(f.id);
+          return `
+            <div class="dex-item ${unlocked ? '' : 'locked'} ${equipped ? 'equipped' : ''}" onclick="toggleEquipFurniture('${f.id}', ${unlocked})">
+              <div class="dex-art" style="width:56px;height:56px;margin:0 auto;">${f.svg}</div>
+              <div class="dex-name">${f.name}</div>
+              <div class="dex-req">${unlocked ? (equipped ? '已擺設' : '點擊擺設') : `需 ${f.reqH} 小時`}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function moveMonstersRandomly() {
+      if (isHouseEditMode) return;
+      const layout = getHouseLayout();
+      document.querySelectorAll('.monster-actor').forEach(el => {
+        const mid = el.dataset.mid;
+        const base = layout['m_' + mid];
+        if (base) {
+          el.style.left = Math.max(4, Math.min(78, base.x + (Math.random() * 26 - 13))).toFixed(1) + '%';
+          el.style.top = Math.max(15, Math.min(78, base.y + (Math.random() * 18 - 9))).toFixed(1) + '%';
+        } else {
+          el.style.left = (6 + Math.floor(Math.random() * 72)) + '%';
+          el.style.top = ((mid === 'red_drake') ? (12 + Math.floor(Math.random() * 35)) : (54 + Math.floor(Math.random() * 24))) + '%';
+        }
+      });
+    }
+
+    function toggleEquipMonster(mid, unlocked) {
+      if (!unlocked) return alert('尚未達成任務數量門檻！');
+      let list = JSON.parse(APP_DATA.gameState.activeMonsters || '["red_snail"]');
+      if (list.includes(mid)) {
+        if (list.length <= 1) return alert('小屋至少要保留 1 隻夥伴喔！');
+        list = list.filter(x => x !== mid);
+      } else {
+        if (list.length >= 5) return alert('小屋最多同時放 5 隻怪物，請先收回一隻再更換！');
+        list.push(mid);
+      }
+      const str = JSON.stringify(list);
+      APP_DATA.gameState.activeMonsters = str;
+      saveLocalCache();
+      renderHousePage();
+      bgSync('saveGameState', { key: 'activeMonsters', valueStr: str });
+    }
+
+    function toggleEquipFurniture(fid, unlocked) {
+      if (!unlocked) return alert('尚未達成專注時數門檻！');
+      let list = JSON.parse(APP_DATA.gameState.activeFurniture || '["wood_floor","wood_window"]');
+      list = list.includes(fid) ? list.filter(x => x !== fid) : [...list, fid];
+      const str = JSON.stringify(list);
+      APP_DATA.gameState.activeFurniture = str;
+      saveLocalCache();
+      renderHousePage();
+      bgSync('saveGameState', { key: 'activeFurniture', valueStr: str });
+    }
+
+    // =====================================================================
+    // 7. 月報與分類管理
+    // =====================================================================
+    function renderReportPage() {
+      document.getElementById('repMonthTasks').textContent = `${APP_DATA.completedHistory.length} 件`;
+      document.getElementById('repTotalTasks').textContent = `${getTotalCompletedCount()} 件`;
+      const monthMins = APP_DATA.focusLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
+      document.getElementById('repMonthHours').textContent = `${(monthMins / 60).toFixed(1)} 小時`;
+      document.getElementById('repLifetimeHours').textContent = `${getLifetimeHours().toFixed(1)} 小時`;
+
+      const dungeonMap = new Map();
+      APP_DATA.tasks.filter(t => t.isDungeon && Number(t.monthlyGoalHours || 0) > 0).forEach(t => {
+        dungeonMap.set(String(t.id), { id: String(t.id), name: t.title, goalH: Number(t.monthlyGoalHours), done: false });
+      });
+      APP_DATA.completedHistory.forEach(h => {
+        let b = null;
+        try { if (h.backupJson) b = JSON.parse(h.backupJson); } catch(e) {}
+        if (b && b.isDungeon && Number(b.monthlyGoalHours || 0) > 0) {
+          dungeonMap.set(String(b.id), { id: String(b.id), name: `${b.title}（已達成）`, goalH: Number(b.monthlyGoalHours), done: true });
+        }
+      });
+
+      const progressHtml = Array.from(dungeonMap.values()).map(p => {
+        const curH = getTaskFocusMinutes(p.id) / 60;
+        const pct = p.done ? 100 : Math.min(100, Math.round((curH / p.goalH) * 100));
+        return `
+          <div style="margin-bottom:13px;">
+            <div style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:700;">
+              <span>${escapeHtml(p.name)}</span>
+              <span style="color:var(--maple-main);">${curH.toFixed(1)} / ${p.goalH} 小時（${pct}%）</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+      document.getElementById('goalProgressList').innerHTML = progressHtml || '<div style="font-size:13.5px;color:var(--text-sub);">尚未設定修煉副本目標時數</div>';
+
+      const recent = [...APP_DATA.focusLogs].reverse();
+      document.getElementById('recentLogsList').innerHTML = recent.map(l => `
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--border-wood);">
+          <span>${l.date}｜${escapeHtml(l.label || l.subCat || l.bigCat)}</span>
+          <strong style="color:var(--maple-main);">${l.minutes} 分鐘</strong>
+        </div>`).join('') || '<div style="font-size:13.5px;color:var(--text-sub);">尚無專注紀錄</div>';
+    }
+
+    function clearMonthlyLogsManual() {
+      if (!confirm('確定要清除月報的專注紀錄明細嗎？（不會刪除「已完成」任務列表，且永久累計任務總數與終身總專注時數永遠保留）')) return;
+      APP_DATA.focusLogs = [];
+      saveLocalCache();
+      renderAll();
+      bgSync('clearFocusLogsOnly');
+    }
+
+    function openCatManager() {
+      switchCatModalTab('add');
+      isNewBigCatMode = false;
+      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
+      const sel = document.getElementById('cBigCatSelect');
+      sel.innerHTML = bigCats.map(b => `<option value="${b}">${b}</option>`).join('');
+      sel.style.display = 'block';
+      document.getElementById('cBigCatInput').style.display = 'none';
+      document.getElementById('cBigCatInput').value = '';
+      document.getElementById('toggleNewBigCatBtn').textContent = '＋';
+      document.getElementById('cSubCat').value = '';
+      renderCustomCatDeleteList();
+      openModal('catModal');
+    }
+
+    function switchCatModalTab(tab) {
+      document.getElementById('catTabAdd').classList.toggle('active', tab === 'add');
+      document.getElementById('catTabDel').classList.toggle('active', tab === 'del');
+      document.getElementById('catAddPanel').style.display = (tab === 'add') ? 'block' : 'none';
+      document.getElementById('catDelPanel').style.display = (tab === 'del') ? 'block' : 'none';
+      if (tab === 'del') renderCustomCatDeleteList();
+    }
+
+    function toggleNewBigCatMode() {
+      isNewBigCatMode = !isNewBigCatMode;
+      document.getElementById('cBigCatSelect').style.display = isNewBigCatMode ? 'none' : 'block';
+      document.getElementById('cBigCatInput').style.display = isNewBigCatMode ? 'block' : 'none';
+      document.getElementById('toggleNewBigCatBtn').textContent = isNewBigCatMode ? '選單' : '＋';
+    }
+
+    function submitCategoryForm() {
+      const b = isNewBigCatMode ? document.getElementById('cBigCatInput').value.trim() : document.getElementById('cBigCatSelect').value;
+      const s = document.getElementById('cSubCat').value.trim();
+      if (!b) return alert('請選擇或輸入大類名稱');
+      APP_DATA.categories.push({ bigCat: b, subCat: s });
+      saveLocalCache();
+      closeModal('catModal');
+      renderAll();
+      bgSync('saveCategory', { bigCat: b, subCat: s });
+    }
+
+    function renderCustomCatDeleteList() {
+      const listEl = document.getElementById('customCatDeleteList');
+      const items = [];
+      const customBigs = [...new Set(APP_DATA.categories.map(c => c.bigCat))].filter(b => !DEFAULT_BIG_CATS.includes(b));
+      customBigs.forEach(b => items.push({ label: `自訂大類：${b}`, bigCat: b, subCat: '', count: APP_DATA.tasks.filter(t => t.bigCat === b).length }));
+      APP_DATA.categories.filter(c => c.subCat).forEach(c => items.push({ label: `${c.bigCat} ＞ ${c.subCat}`, bigCat: c.bigCat, subCat: c.subCat, count: APP_DATA.tasks.filter(t => t.bigCat === c.bigCat && t.subCat === c.subCat).length }));
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px;">目前沒有自訂大類或小類可刪除</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(it => `
+        <div class="task-row" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:15px;font-weight:700;">${escapeHtml(it.label)}</div>
+            <div style="font-size:12px;color:var(--text-sub);">${it.count > 0 ? `尚有 ${it.count} 項待辦（清空任務後可刪除）` : '目前無待辦任務，可刪除'}</div>
+          </div>
+          <button class="txt-btn danger" ${it.count > 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="deleteCustomCategory('${escapeHtml(it.bigCat)}', '${escapeHtml(it.subCat)}')">刪除</button>
+        </div>`).join('');
+    }
+
+    function deleteCustomCategory(bigCat, subCat) {
+      if (!confirm(`確定要刪除「${subCat ? bigCat + ' ＞ ' + subCat : bigCat}」嗎？`)) return;
+      if (!subCat) APP_DATA.categories = APP_DATA.categories.filter(c => c.bigCat !== bigCat);
+      else APP_DATA.categories = APP_DATA.categories.filter(c => !(c.bigCat === bigCat && c.subCat === subCat));
+      saveLocalCache();
+      renderAll();
+      renderCustomCatDeleteList();
+      bgSync('deleteCategory', { bigCat, subCat });
+    }
+
+    function formatMins(m) { const h = Math.floor(m / 60), rem = m % 60; return h > 0 ? `${h} 小時 ${rem} 分` : `${rem} 分鐘`; }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  </script>
+</body>
+</html>
