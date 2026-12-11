@@ -396,27 +396,48 @@
       cursor: grab;
     }
 
+    /* 原版 GIF 怪物舞台容器（保留像素銳利度與腳底自然微動畫） */
     .monster-actor {
       position: absolute;
-      width: 74px;
-      height: 74px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
       transition: left 2.8s ease-in-out, top 2.8s ease-in-out;
       touch-action: none;
     }
     .house-stage.edit-mode .monster-actor { transition: none; }
-    @keyframes snailCrawl { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.09) scaleY(0.91); } }
-    @keyframes slimeJump { 0%, 100% { transform: translateY(0) scaleY(0.94); } 45% { transform: translateY(-20px) scaleY(1.06); } }
-    @keyframes trotWalk { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-4px) rotate(-2.5deg); } 75% { transform: translateY(-4px) rotate(2.5deg); } }
-    @keyframes bipedWalk { 0%, 100% { transform: translateY(0) rotate(-3.5deg); } 50% { transform: translateY(-6px) rotate(3.5deg); } }
-    @keyframes penguinSlide { 0%, 100% { transform: translateY(0) skewX(0deg); } 50% { transform: translateY(-2px) skewX(-7deg); } }
-    @keyframes dragonFly { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(-26px); } }
+    .monster-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      image-rendering: pixelated;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 3px rgba(74, 56, 40, 0.28));
+    }
+    .dex-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
 
-    .anim-snail { animation: snailCrawl 1.8s infinite ease-in-out; }
-    .anim-jump { animation: slimeJump 1.15s infinite ease-in-out; }
-    .anim-trot { animation: trotWalk 0.9s infinite ease-in-out; }
-    .anim-biped { animation: bipedWalk 1.1s infinite ease-in-out; }
-    .anim-slide { animation: penguinSlide 1.4s infinite ease-in-out; }
-    .anim-fly { animation: dragonFly 1.6s infinite ease-in-out; }
+    /* 搭配 GIF 內建動作的輕量化移動微動畫 */
+    @keyframes staticIdleBob {
+      0%, 100% { transform: translateY(0) scaleX(1.03) scaleY(0.97); }
+      50% { transform: translateY(-3px) scaleX(0.98) scaleY(1.02); }
+    }
+    @keyframes dragonFly {
+      0%, 100% { transform: translateY(-6px); }
+      50% { transform: translateY(-18px); }
+    }
+    .anim-static-bob { animation: staticIdleBob 1.5s infinite ease-in-out; }
+    .anim-fly { animation: dragonFly 1.8s infinite ease-in-out; }
+    .anim-gif-native { animation: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .monster-actor { transition: none !important; animation: none !important; }
+    }
 
     /* 圖鑑網格 */
     .dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
@@ -916,29 +937,19 @@
     }
 
     // =====================================================================
-    // 2. 怪物圖鑑與家具定義
+    // 2. 原版楓之谷 10 隻動態 GIF 怪物（已依實際長寬比例調校尺寸）& 家具
     // =====================================================================
     const MONSTERS = [
-      { id: 'red_snail', name: '紅寶', req: 0, anim: 'anim-snail',
-        svg: `<svg viewBox="0 0 64 64"><path d="M10 49 Q26 44 52 49 Q55 55 12 55 Z" fill="#F6E5B8" stroke="#5C3A21" stroke-width="2.4"/><circle cx="34" cy="34" r="16" fill="#DC3B2B" stroke="#5C3A21" stroke-width="2.4"/><path d="M34 34 m-9 0 a9 9 0 1 0 18 0 a5.5 5.5 0 1 0 -11 0" fill="none" stroke="#F8B4A6" stroke-width="2.4"/><line x1="17" y1="43" x2="12" y2="27" stroke="#5C3A21" stroke-width="2.4"/><line x1="22" y1="43" x2="21" y2="26" stroke="#5C3A21" stroke-width="2.4"/><circle cx="12" cy="26" r="4.8" fill="#FFF" stroke="#5C3A21" stroke-width="2"/><circle cx="21" cy="25" r="4.8" fill="#FFF" stroke="#5C3A21" stroke-width="2"/><circle cx="11" cy="26" r="2" fill="#222"/><circle cx="20" cy="25" r="2" fill="#222"/></svg>` },
-      { id: 'slime', name: '綠水靈', req: 50, anim: 'anim-jump',
-        svg: `<svg viewBox="0 0 64 64"><path d="M13 45 C13 26 24 22 32 22 C40 22 51 26 51 45 C51 53 13 53 13 45 Z" fill="#6BE03B" stroke="#2D6A1E" stroke-width="2.4"/><path d="M32 22 Q36 10 47 14" fill="none" stroke="#2D6A1E" stroke-width="2.4"/><circle cx="48" cy="14" r="3.8" fill="#A6FA72" stroke="#2D6A1E" stroke-width="2"/><circle cx="24" cy="37" r="2.8" fill="#1F4A12"/><circle cx="40" cy="37" r="2.8" fill="#1F4A12"/><path d="M28 41 Q32 45 36 41" fill="none" stroke="#1F4A12" stroke-width="2.2"/></svg>` },
-      { id: 'orange_mushroom', name: '菇菇寶貝', req: 115, anim: 'anim-jump',
-        svg: `<svg viewBox="0 0 64 64"><path d="M13 31 C11 49 16 55 32 55 C48 55 53 49 51 31 Z" fill="#F6E8CE" stroke="#5C3A21" stroke-width="2.4"/><path d="M11 32 C11 13 53 13 53 32 Q32 36 11 32 Z" fill="#EC7A1C" stroke="#5C3A21" stroke-width="2.4"/><circle cx="22" cy="23" r="4" fill="#FFD447"/><circle cx="42" cy="24" r="3.5" fill="#FFD447"/><circle cx="32" cy="18" r="2.8" fill="#FFD447"/><circle cx="26" cy="41" r="2.4" fill="#3B2616"/><circle cx="38" cy="41" r="2.4" fill="#3B2616"/><path d="M30 43 Q32 46 34 43" fill="none" stroke="#3B2616" stroke-width="2"/></svg>` },
-      { id: 'ribbon_pig', name: '緞帶肥肥', req: 195, anim: 'anim-trot',
-        svg: `<svg viewBox="0 0 64 64"><rect x="19" y="46" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="27" y="47" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="38" y="46" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><rect x="45" y="47" width="5" height="9" rx="2" fill="#F29B94" stroke="#5C3A21" stroke-width="2"/><path d="M52 34 Q58 30 55 37" fill="none" stroke="#E07A73" stroke-width="2.2"/><ellipse cx="34" cy="36" rx="19" ry="13" fill="#F9B8B2" stroke="#5C3A21" stroke-width="2.4"/><polygon points="22,25 18,18 26,23" fill="#F9B8B2" stroke="#5C3A21" stroke-width="2"/><ellipse cx="15" cy="37" rx="5" ry="4" fill="#EA8C84" stroke="#5C3A21" stroke-width="2"/><circle cx="21" cy="31" r="2.3" fill="#222"/><path d="M35 23 L35 49" stroke="#E03B2D" stroke-width="4"/><path d="M35 23 L28 16 L34 23 L42 16 Z" fill="#E03B2D" stroke="#5C3A21" stroke-width="1.5"/></svg>` },
-      { id: 'monkey', name: '猴子', req: 290, anim: 'anim-biped',
-        svg: `<svg viewBox="0 0 64 64"><path d="M42 44 Q55 40 52 28" fill="none" stroke="#7A4B22" stroke-width="3" stroke-linecap="round"/><rect x="23" y="48" width="5" height="8" rx="2" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><rect x="35" y="48" width="5" height="8" rx="2" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><circle cx="19" cy="23" r="4.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><circle cx="43" cy="23" r="4.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2"/><ellipse cx="31" cy="39" rx="10" ry="11" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2.3"/><circle cx="31" cy="23" r="11.5" fill="#8B5A2B" stroke="#4A2E14" stroke-width="2.3"/><ellipse cx="31" cy="25" rx="8.5" ry="6.5" fill="#F2CFA5"/><path d="M18 35 Q12 41 19 44" fill="none" stroke="#8B5A2B" stroke-width="3.5" stroke-linecap="round"/><path d="M37 36 Q47 32 44 43" fill="none" stroke="#F7D538" stroke-width="4.5" stroke-linecap="round"/><circle cx="27" cy="23" r="2" fill="#222"/><circle cx="35" cy="23" r="2" fill="#222"/></svg>` },
-      { id: 'pepe', name: '小企鵝王', req: 400, anim: 'anim-slide',
-        svg: `<svg viewBox="0 0 64 64"><ellipse cx="24" cy="52" rx="6" ry="3.2" fill="#F3921F" stroke="#5C3A21" stroke-width="1.8"/><ellipse cx="40" cy="52" rx="6" ry="3.2" fill="#F3921F" stroke="#5C3A21" stroke-width="1.8"/><path d="M18 49 C18 23 24 17 32 17 C40 17 46 23 46 49 Z" fill="#2374C6" stroke="#163E6B" stroke-width="2.4"/><path d="M18 31 L11 40 L17 43" fill="#2374C6" stroke="#163E6B" stroke-width="2"/><path d="M46 31 L53 40 L47 43" fill="#2374C6" stroke="#163E6B" stroke-width="2"/><ellipse cx="32" cy="39" rx="10" ry="11" fill="#FFF"/><polygon points="24,17 28,10 32,15 36,10 40,17" fill="#F7C936" stroke="#5C3A21" stroke-width="1.5"/><polygon points="29,26 35,26 32,30" fill="#F3921F"/><circle cx="27" cy="23" r="2" fill="#111"/><circle cx="37" cy="23" r="2" fill="#111"/></svg>` },
-      { id: 'brown_teddy', name: '褐色發條熊', req: 525, anim: 'anim-biped',
-        svg: `<svg viewBox="0 0 64 64"><rect x="22" y="49" width="6" height="7" rx="2.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="34" y="49" width="6" height="7" rx="2.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="21" cy="16" r="5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="41" cy="16" r="5" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="21" y="35" width="20" height="16" rx="8" fill="#8D633A" stroke="#4A2E14" stroke-width="2.3"/><rect x="15" y="37" width="6" height="9" rx="3" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><rect x="41" y="37" width="6" height="9" rx="3" fill="#8D633A" stroke="#4A2E14" stroke-width="2"/><circle cx="31" cy="24" r="11.5" fill="#8D633A" stroke="#4A2E14" stroke-width="2.3"/><polygon points="25,36 37,36 31,40" fill="#4BA3E3"/><path d="M46 39 L55 34 L55 45 Z" fill="none" stroke="#6C8EA8" stroke-width="2.5"/><circle cx="27" cy="23" r="2" fill="#222"/><circle cx="35" cy="23" r="2" fill="#222"/></svg>` },
-      { id: 'jr_seal', name: '短牙海豹', req: 665, anim: 'anim-trot',
-        svg: `<svg viewBox="0 0 64 64"><path d="M18 50 L11 45 L14 52 Z" fill="#5CA6DB" stroke="#275C85" stroke-width="2"/><path d="M44 47 L53 45 L49 52 Z" fill="#5CA6DB" stroke="#275C85" stroke-width="2"/><path d="M20 51 C19 31 24 22 32 22 C40 22 45 31 44 51 Z" fill="#6BB6EB" stroke="#275C85" stroke-width="2.4"/><circle cx="32" cy="16.5" r="5.8" fill="#F5A6B8" stroke="#5C3A21" stroke-width="1.8"/><line x1="29" y1="30" x2="29" y2="35" stroke="#FFF" stroke-width="2.2"/><line x1="35" y1="30" x2="35" y2="35" stroke="#FFF" stroke-width="2.2"/><circle cx="28" cy="26" r="2" fill="#111"/><circle cx="36" cy="26" r="2" fill="#111"/></svg>` },
-      { id: 'black_sheep', name: '邪惡綿羊', req: 820, anim: 'anim-trot',
-        svg: `<svg viewBox="0 0 64 64"><polygon points="34,23 30,13 38,17 43,12 43,23" fill="#5B5450" stroke="#222" stroke-width="1.8"/><rect x="23" y="47" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="30" y="48" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="40" y="47" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><rect x="47" y="48" width="4.5" height="9" rx="2" fill="#3B3532" stroke="#111" stroke-width="1.8"/><path d="M18 35 C18 23 26 20 38 20 C49 20 55 26 54 37 C53 46 46 49 36 49 C25 49 18 44 18 35 Z" fill="#5A534E" stroke="#222" stroke-width="2.3"/><ellipse cx="18" cy="36" rx="9" ry="10.5" fill="#E8D8C3" stroke="#4A2E14" stroke-width="2"/><ellipse cx="11" cy="34" rx="2.5" ry="5" transform="rotate(18 11 34)" fill="#D2BEA4" stroke="#4A2E14" stroke-width="1.6"/><path d="M20 26 C26 19 34 25 29 33 C26 36 22 33 24 29" fill="none" stroke="#C99649" stroke-width="3.6" stroke-linecap="round"/><line x1="15" y1="34" x2="19" y2="35" stroke="#222" stroke-width="2"/><path d="M14 42 L9 44 M14 42 L10 47 M14 42 L13 47" stroke="#5BB53B" stroke-width="2" stroke-linecap="round"/></svg>` },
-      { id: 'red_drake', name: '噴火龍', req: 1000, anim: 'anim-fly',
-        svg: `<svg viewBox="0 0 64 64"><path d="M42 46 Q56 48 54 38" fill="none" stroke="#D94A2B" stroke-width="4" stroke-linecap="round"/><rect x="22" y="47" width="6" height="8" rx="2" fill="#D94A2B" stroke="#5C1D10" stroke-width="2"/><rect x="34" y="47" width="6" height="8" rx="2" fill="#D94A2B" stroke="#5C1D10" stroke-width="2"/><polygon points="21,26 8,18 17,34" fill="#F29F38" stroke="#5C1D10" stroke-width="2"/><polygon points="43,26 56,18 47,34" fill="#F29F38" stroke="#5C1D10" stroke-width="2"/><path d="M20 48 C18 29 25 19 32 19 C39 19 45 29 44 48 Z" fill="#D94A2B" stroke="#5C1D10" stroke-width="2.4"/><ellipse cx="32" cy="38" rx="8.5" ry="10" fill="#F6E5C6"/><line x1="25" y1="28" x2="39" y2="43" stroke="#FFF" stroke-width="2.5"/><ellipse cx="39" cy="43" rx="4.5" ry="3.5" fill="#F7EFE0" stroke="#5C1D10" stroke-width="1.5"/><circle cx="28" cy="23" r="2" fill="#FFD23F"/><circle cx="36" cy="23" r="2" fill="#FFD23F"/></svg>` }
+      { id: 'red_snail',       name: '紅寶',       req: 0,    w: 54,  h: 54,  anim: 'anim-static-bob' },
+      { id: 'slime',           name: '綠水靈',     req: 50,   w: 60,  h: 60,  anim: 'anim-gif-native' },
+      { id: 'orange_mushroom', name: '菇菇寶貝',   req: 115,  w: 66,  h: 66,  anim: 'anim-gif-native' },
+      { id: 'ribbon_pig',      name: '緞帶肥肥',   req: 195,  w: 76,  h: 62,  anim: 'anim-gif-native' },
+      { id: 'monkey',          name: '猴子',       req: 290,  w: 68,  h: 72,  anim: 'anim-static-bob' },
+      { id: 'pepe',            name: '小企鵝王',   req: 400,  w: 64,  h: 68,  anim: 'anim-gif-native' },
+      { id: 'brown_teddy',     name: '褐色發條熊', req: 525,  w: 74,  h: 72,  anim: 'anim-gif-native' },
+      { id: 'jr_seal',         name: '短牙海豹',   req: 665,  w: 76,  h: 76,  anim: 'anim-gif-native' },
+      { id: 'black_sheep',     name: '邪惡綿羊',   req: 820,  w: 80,  h: 68,  anim: 'anim-gif-native' },
+      { id: 'red_drake',       name: '噴火龍',     req: 1000, w: 108, h: 118, anim: 'anim-fly' }
     ];
 
     const FURNITURE = [
@@ -1610,7 +1621,7 @@
     }
 
     // =====================================================================
-    // 6. 道具背包與怪物小屋
+    // 6. 道具背包與怪物小屋（渲染 10 隻原版 GIF）
     // =====================================================================
     function renderInventoryPage() {
       const invTasks = APP_DATA.tasks.filter(t => t.isInventory);
@@ -1660,8 +1671,8 @@
         origLeftPct = parseFloat(el.style.left) || 10; origTopPct = parseFloat(el.style.top) || 50;
 
         const onMove = (mv) => {
-          const nextX = Math.max(0, Math.min(85, origLeftPct + ((mv.clientX - startX) / rect.width) * 100));
-          const nextY = Math.max(2, Math.min(84, origTopPct + ((mv.clientY - startY) / rect.height) * 100));
+          const nextX = Math.max(0, Math.min(82, origLeftPct + ((mv.clientX - startX) / rect.width) * 100));
+          const nextY = Math.max(2, Math.min(80, origTopPct + ((mv.clientY - startY) / rect.height) * 100));
           el.style.left = nextX.toFixed(1) + '%'; el.style.top = nextY.toFixed(1) + '%';
         };
         const onUp = () => {
@@ -1714,8 +1725,8 @@
         const div = document.createElement('div');
         div.className = `monster-actor ${m.anim}`;
         div.dataset.mid = mid;
-        div.style.cssText = `left:${pos.x}%; top:${pos.y}%;`;
-        div.innerHTML = m.svg;
+        div.style.cssText = `left:${pos.x}%; top:${pos.y}%; width:${m.w}px; height:${m.h}px;`;
+        div.innerHTML = `<img src="${m.id}.gif" alt="${m.name}" class="monster-gif">`;
         bindDraggableElement(div, 'm_' + mid);
         monContainer.appendChild(div);
       });
@@ -1731,7 +1742,7 @@
           const equipped = activeMonsters.includes(m.id);
           return `
             <div class="dex-item ${unlocked ? '' : 'locked'} ${equipped ? 'equipped' : ''}" onclick="toggleEquipMonster('${m.id}', ${unlocked})">
-              <div class="dex-art" style="width:56px;height:56px;margin:0 auto;">${m.svg}</div>
+              <div class="dex-art" style="width:56px;height:56px;margin:0 auto;"><img src="${m.id}.gif" alt="${m.name}" class="dex-gif"></div>
               <div class="dex-name">${m.name}</div>
               <div class="dex-req">${unlocked ? (equipped ? '出戰中' : '點擊派駐') : `需 ${m.req} 任務`}</div>
             </div>`;
@@ -1759,11 +1770,11 @@
         const mid = el.dataset.mid;
         const base = layout['m_' + mid];
         if (base) {
-          el.style.left = Math.max(4, Math.min(78, base.x + (Math.random() * 26 - 13))).toFixed(1) + '%';
-          el.style.top = Math.max(15, Math.min(78, base.y + (Math.random() * 18 - 9))).toFixed(1) + '%';
+          el.style.left = Math.max(4, Math.min(76, base.x + (Math.random() * 26 - 13))).toFixed(1) + '%';
+          el.style.top = Math.max(15, Math.min(75, base.y + (Math.random() * 18 - 9))).toFixed(1) + '%';
         } else {
-          el.style.left = (6 + Math.floor(Math.random() * 72)) + '%';
-          el.style.top = ((mid === 'red_drake') ? (12 + Math.floor(Math.random() * 35)) : (54 + Math.floor(Math.random() * 24))) + '%';
+          el.style.left = (6 + Math.floor(Math.random() * 70)) + '%';
+          el.style.top = ((mid === 'red_drake') ? (10 + Math.floor(Math.random() * 28)) : (54 + Math.floor(Math.random() * 22))) + '%';
         }
       });
     }
