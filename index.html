@@ -90,7 +90,7 @@
       align-items: center;
     }
     .app-title { font-size: 20px; font-weight: 700; color: var(--maple-main); letter-spacing: 0.5px; }
-    .sync-status { font-size: 12px; color: var(--text-sub); margin-right: 8px; }
+    .sync-status { font-size: 12px; color: var(--text-sub); }
     .sync-btn {
       background: var(--bg-card);
       border: 1.5px solid var(--border-wood);
@@ -100,6 +100,11 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+    }
+    .sync-btn.active {
+      background: var(--maple-main);
+      color: #FFFDF9;
+      border-color: var(--maple-main);
     }
 
     .page { display: none; padding: 14px 14px 24px; }
@@ -150,6 +155,44 @@
       box-shadow: 0 2px 6px rgba(184, 107, 53, 0.25);
     }
 
+    /* 排序按鈕群組 */
+    .sort-controls {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .sort-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-wood);
+      background: var(--bg-card);
+      color: var(--maple-main);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sort-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    .sort-banner {
+      background: var(--maple-light);
+      border: 1.5px dashed var(--maple-main);
+      color: var(--maple-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
     /* 大類與小類卡片 */
     .cat-card {
       background: var(--bg-card);
@@ -164,6 +207,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       cursor: pointer;
       background: linear-gradient(to bottom, #FFFDF9, #FAF3E8);
     }
@@ -181,7 +225,16 @@
       padding: 10px 11px;
       margin-top: 9px;
     }
-    .subcat-header { font-size: 15px; font-weight: 700; color: var(--border-dark); margin-bottom: 7px; }
+    .subcat-header {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--border-dark);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
     /* 任務條 */
     .task-row {
@@ -207,7 +260,7 @@
       background: #FFF;
     }
     .check-circle.checked { background: var(--maple-main); color: #FFF; font-size: 13px; }
-    .task-main { flex: 1; cursor: pointer; }
+    .task-main { flex: 1; min-width: 0; cursor: pointer; }
     .task-title-line { font-size: 16px; line-height: 1.45; color: var(--text-main); word-break: break-word; }
     .task-date-tag { font-size: 13.5px; color: var(--text-sub); margin-left: 4px; }
     .task-date-tag.overdue { color: var(--danger); font-weight: 600; }
@@ -396,7 +449,6 @@
       cursor: grab;
     }
 
-    /* 原版 GIF 怪物舞台容器（保留像素銳利度與腳底自然微動畫） */
     .monster-actor {
       position: absolute;
       display: flex;
@@ -422,7 +474,6 @@
       image-rendering: pixelated;
     }
 
-    /* 搭配 GIF 內建動作的輕量化移動微動畫 */
     @keyframes staticIdleBob {
       0%, 100% { transform: translateY(0) scaleX(1.03) scaleY(0.97); }
       50% { transform: translateY(-3px) scaleX(0.98) scaleY(1.02); }
@@ -501,7 +552,7 @@
     }
     .nav-btn.active { color: var(--maple-main); background: var(--maple-light); }
 
-    /* 彈出視窗與表單 */
+    /* 彈出視窗與表單（徹底鎖定橫向溢位與 iOS 日期欄寬度） */
     .modal-mask {
       display: none;
       position: fixed;
@@ -519,22 +570,36 @@
       max-width: 500px;
       max-height: calc(100dvh - env(safe-area-inset-top) - 68px);
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       border-radius: 22px 22px 0 0;
       padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
       border-top: 2px solid var(--maple-main);
     }
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; max-width: 100%; min-width: 0; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .form-grid-2 > div { min-width: 0; }
     .form-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
     .form-input, .form-select, .form-textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg-card);
       border: 1.5px solid var(--border-wood);
       border-radius: 11px;
       padding: 10px 12px;
       font-size: 16px;
       color: var(--text-main);
+    }
+    input[type="date"].form-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
     }
     .radio-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .radio-chip {
@@ -565,7 +630,7 @@
 </head>
 <body>
 
-  <!-- ================= 首次裝置綁定畫面（零寫死憑證） ================= -->
+  <!-- ================= 首次裝置綁定畫面 ================= -->
   <div id="authScreen">
     <div class="auth-card">
       <div style="text-align:center; margin-bottom:16px;">
@@ -593,8 +658,9 @@
   <!-- 頂部狀態欄 -->
   <div class="top-bar">
     <div class="app-title" id="headerTitle">任務卷軸</div>
-    <div style="display:flex;align-items:center;">
+    <div style="display:flex;align-items:center;gap:6px;">
       <span class="sync-status" id="syncBadge"></span>
+      <button class="sync-btn" id="sortModeBtn" onclick="toggleSortMode()">調整排序</button>
       <button class="sync-btn" onclick="loadAllData()">同步雲端</button>
     </div>
   </div>
@@ -610,6 +676,9 @@
       <div class="filter-pill" onclick="setFilter('dungeon', this)">修煉副本</div>
       <div class="filter-pill done-pill" onclick="setFilter('done', this)">已完成</div>
       <div class="filter-pill util-pill" onclick="openCatManager()">分類管理</div>
+    </div>
+    <div id="sortModeBanner" class="sort-banner" style="display:none;">
+      排序模式已開啟：點擊右側 ▲ ▼ 可調整大類、小類與任務順序，完成後按右上「完成排序」
     </div>
     <div id="scrollContent"></div>
   </div>
@@ -727,7 +796,7 @@
         <label class="form-label">任務標題</label>
         <input type="text" id="fTitle" class="form-input" placeholder="輸入待辦事項名稱">
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;" class="form-group">
+      <div class="form-grid-2 form-group">
         <div>
           <label class="form-label">大類（必選）</label>
           <select id="fBigCat" class="form-select" onchange="updateSubCatOptions()"></select>
@@ -937,7 +1006,7 @@
     }
 
     // =====================================================================
-    // 2. 原版楓之谷 10 隻動態 GIF 怪物（已依實際長寬比例調校尺寸）& 家具
+    // 2. 原版楓之谷 10 隻動態 GIF 怪物 & 家具
     // =====================================================================
     const MONSTERS = [
       { id: 'red_snail',       name: '紅寶',       req: 0,    w: 54,  h: 54,  anim: 'anim-static-bob' },
@@ -974,7 +1043,7 @@
     ];
 
     // =====================================================================
-    // 3. 全域狀態與同步
+    // 3. 全域狀態與排序同步控制
     // =====================================================================
     let APP_DATA = {
       todayStr: new Date().toISOString().slice(0, 10),
@@ -999,6 +1068,12 @@
     let timerInterval = null;
     let isNewBigCatMode = false;
     let isHouseEditMode = false;
+    let isSortMode = false;
+
+    let taskOrderTimer = null;
+    let catOrderTimer = null;
+    let hasPendingTaskOrder = false;
+    let hasPendingCatOrder = false;
 
     function setSyncBadge(txt) { document.getElementById('syncBadge').textContent = txt; }
     function saveLocalCache() { try { localStorage.setItem('maple_quest_cache', JSON.stringify(APP_DATA)); } catch(e) {} }
@@ -1029,6 +1104,142 @@
         .catch(() => setSyncBadge(''));
     }
 
+    function scheduleTaskOrderSync() {
+      hasPendingTaskOrder = true;
+      clearTimeout(taskOrderTimer);
+      taskOrderTimer = setTimeout(flushTaskOrderSync, 700);
+    }
+
+    function flushTaskOrderSync() {
+      if (!hasPendingTaskOrder) return;
+      hasPendingTaskOrder = false;
+      clearTimeout(taskOrderTimer);
+      bgSync('reorderTasks', { orderedIds: APP_DATA.tasks.map(t => t.id) });
+    }
+
+    function scheduleCategoryOrderSync() {
+      hasPendingCatOrder = true;
+      clearTimeout(catOrderTimer);
+      catOrderTimer = setTimeout(flushCategoryOrderSync, 700);
+    }
+
+    function flushCategoryOrderSync() {
+      if (!hasPendingCatOrder) return;
+      hasPendingCatOrder = false;
+      clearTimeout(catOrderTimer);
+      bgSync('reorderCategories', { categories: APP_DATA.categories });
+    }
+
+    function getOrderedBigCats() {
+      const list = [];
+      APP_DATA.categories.forEach(c => {
+        if (c.bigCat && !list.includes(c.bigCat)) list.push(c.bigCat);
+      });
+      DEFAULT_BIG_CATS.forEach(b => {
+        if (!list.includes(b)) list.push(b);
+      });
+      return list;
+    }
+
+    function toggleSortMode() {
+      isSortMode = !isSortMode;
+      const btn = document.getElementById('sortModeBtn');
+      const banner = document.getElementById('sortModeBanner');
+      btn.classList.toggle('active', isSortMode);
+      btn.textContent = isSortMode ? '完成排序' : '調整排序';
+      banner.style.display = isSortMode ? 'block' : 'none';
+      if (!isSortMode) {
+        flushTaskOrderSync();
+        flushCategoryOrderSync();
+      }
+      renderScrollPage();
+    }
+
+    function moveBigCat(e, bCat, dir) {
+      e.stopPropagation();
+      const bigCats = getOrderedBigCats();
+      const idx = bigCats.indexOf(bCat);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= bigCats.length) return;
+      [bigCats[idx], bigCats[targetIdx]] = [bigCats[targetIdx], bigCats[idx]];
+
+      const newCats = [];
+      bigCats.forEach(b => {
+        const rows = APP_DATA.categories.filter(c => c.bigCat === b);
+        if (rows.length > 0) rows.forEach(r => newCats.push(r));
+        else newCats.push({ bigCat: b, subCat: '' });
+      });
+      APP_DATA.categories = newCats;
+      saveLocalCache();
+      renderAll();
+      scheduleCategoryOrderSync();
+    }
+
+    function moveSubCat(e, bCat, sCat, dir) {
+      e.stopPropagation();
+      const subCats = [...new Set([
+        ...APP_DATA.categories.filter(c => c.bigCat === bCat && c.subCat).map(c => c.subCat),
+        ...APP_DATA.tasks.filter(t => t.bigCat === bCat && t.subCat).map(t => t.subCat)
+      ])];
+      const idx = subCats.indexOf(sCat);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= subCats.length) return;
+      [subCats[idx], subCats[targetIdx]] = [subCats[targetIdx], subCats[idx]];
+
+      const bigCats = getOrderedBigCats();
+      const newCats = [];
+      bigCats.forEach(b => {
+        if (b === bCat) {
+          const hasEmpty = APP_DATA.categories.some(c => c.bigCat === b && !c.subCat);
+          if (hasEmpty || subCats.length === 0) newCats.push({ bigCat: b, subCat: '' });
+          subCats.forEach(s => newCats.push({ bigCat: b, subCat: s }));
+        } else {
+          const rows = APP_DATA.categories.filter(c => c.bigCat === b);
+          if (rows.length > 0) rows.forEach(r => newCats.push(r));
+          else newCats.push({ bigCat: b, subCat: '' });
+        }
+      });
+      APP_DATA.categories = newCats;
+      saveLocalCache();
+      renderAll();
+      scheduleCategoryOrderSync();
+    }
+
+    function moveTask(e, taskId, dir) {
+      e.stopPropagation();
+      const t = APP_DATA.tasks.find(x => String(x.id) === String(taskId));
+      if (!t) return;
+
+      let siblings = [];
+      if (currentFilter === 'dungeon') {
+        siblings = APP_DATA.tasks.filter(x => x.isDungeon);
+      } else if (currentFilter === 'job') {
+        siblings = APP_DATA.tasks.filter(x => x.isJobChange);
+      } else {
+        siblings = APP_DATA.tasks.filter(x => {
+          if (x.bigCat !== t.bigCat || (x.subCat || '') !== (t.subCat || '')) return false;
+          if (currentFilter === 'main') return x.questType === 'main';
+          if (currentFilter === 'side') return x.questType === 'side';
+          if (currentFilter === 'daily') return Boolean(x.dueDate);
+          return true;
+        });
+      }
+
+      const sibIdx = siblings.findIndex(x => String(x.id) === String(taskId));
+      const targetSibIdx = sibIdx + dir;
+      if (sibIdx < 0 || targetSibIdx < 0 || targetSibIdx >= siblings.length) return;
+
+      const targetTask = siblings[targetSibIdx];
+      const idxA = APP_DATA.tasks.findIndex(x => String(x.id) === String(t.id));
+      const idxB = APP_DATA.tasks.findIndex(x => String(x.id) === String(targetTask.id));
+      if (idxA < 0 || idxB < 0) return;
+
+      [APP_DATA.tasks[idxA], APP_DATA.tasks[idxB]] = [APP_DATA.tasks[idxB], APP_DATA.tasks[idxA]];
+      saveLocalCache();
+      renderAll();
+      scheduleTaskOrderSync();
+    }
+
     window.onload = function() {
       const { apiUrl, token } = getAuthConfig();
       if (!apiUrl || !token) {
@@ -1056,18 +1267,22 @@
     // 4. 分頁切換與任務卷軸
     // =====================================================================
     function switchPage(pageId, title, btnEl) {
+      if (pageId !== 'scroll' && isSortMode) toggleSortMode();
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + pageId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.getElementById('headerTitle').textContent = title;
       document.getElementById('fabBtn').style.display = (pageId === 'scroll') ? 'flex' : 'none';
+      document.getElementById('sortModeBtn').style.display = (pageId === 'scroll' && currentFilter !== 'done') ? 'inline-block' : 'none';
     }
 
     function setFilter(filterKey, el) {
       currentFilter = filterKey;
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
+      if (filterKey === 'done' && isSortMode) toggleSortMode();
+      document.getElementById('sortModeBtn').style.display = (filterKey === 'done') ? 'none' : 'inline-block';
       renderScrollPage();
     }
 
@@ -1116,14 +1331,22 @@
           container.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:32px;">尚未建立任何修煉副本任務</div>';
           return;
         }
-        dungeons.forEach(t => {
+        dungeons.forEach((t, idx) => {
           const roundMins = Number(t.roundMinutes || 0);
           const monthMins = getTaskFocusMinutes(t.id);
           const goalH = Number(t.monthlyGoalHours || 0);
+          const sortHtml = isSortMode ? `
+            <div class="sort-controls">
+              <button class="sort-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', -1)">▲</button>
+              <button class="sort-btn" ${idx === dungeons.length - 1 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', 1)">▼</button>
+            </div>` : '';
           const card = document.createElement('div');
           card.className = 'special-card';
           card.innerHTML = `
-            <div style="font-size:16.5px;font-weight:700;">${escapeHtml(t.title)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="font-size:16.5px;font-weight:700;">${escapeHtml(t.title)}</div>
+              ${sortHtml}
+            </div>
             <div style="font-size:13px;color:var(--text-sub);margin-top:3px;">
               ${t.bigCat}${t.subCat ? ' / ' + t.subCat : ''}${goalH > 0 ? ` ｜ 本月目標：${goalH} 小時` : ''}
             </div>
@@ -1152,30 +1375,38 @@
           container.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:32px;">尚未建立轉職大目標（新增任務時勾選「啟用階段步驟」即可加入）</div>';
           return;
         }
-        jobs.forEach(t => {
+        jobs.forEach((t, idx) => {
           let steps = [];
           try { steps = JSON.parse(t.stepsJson || '[]'); } catch(e) {}
           const doneCnt = steps.filter(s => s.done).length;
           const pct = steps.length ? Math.round((doneCnt / steps.length) * 100) : 0;
+          const sortHtml = isSortMode ? `
+            <div class="sort-controls">
+              <button class="sort-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', -1)">▲</button>
+              <button class="sort-btn" ${idx === jobs.length - 1 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', 1)">▼</button>
+            </div>` : '';
 
           const card = document.createElement('div');
           card.className = 'special-card';
-          let stepsHtml = steps.map((s, idx) => `
+          let stepsHtml = steps.map((s, sIdx) => `
             <div class="step-item">
               <div class="step-left">
-                <div class="check-circle ${s.done ? 'checked' : ''}" onclick="toggleStep('${t.id}', ${idx})">${s.done ? '✓' : ''}</div>
+                <div class="check-circle ${s.done ? 'checked' : ''}" onclick="toggleStep('${t.id}', ${sIdx})">${s.done ? '✓' : ''}</div>
                 <span style="${s.done ? 'text-decoration:line-through;color:var(--text-sub);' : ''}">${escapeHtml(s.text)}</span>
               </div>
               <div class="step-mini-actions">
-                <button class="mini-icon-btn" onclick="editStep('${t.id}', ${idx})">改</button>
-                <button class="mini-icon-btn del" onclick="deleteStep('${t.id}', ${idx})">刪</button>
+                <button class="mini-icon-btn" onclick="editStep('${t.id}', ${sIdx})">改</button>
+                <button class="mini-icon-btn del" onclick="deleteStep('${t.id}', ${sIdx})">刪</button>
               </div>
             </div>`).join('');
 
           card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div style="font-size:16.5px;font-weight:700;">${escapeHtml(t.title)}</div>
-              <div style="font-size:13.5px;font-weight:700;color:var(--maple-main);">${doneCnt} / ${steps.length} 步</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="font-size:13.5px;font-weight:700;color:var(--maple-main);">${doneCnt} / ${steps.length} 步</div>
+                ${sortHtml}
+              </div>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             <div class="step-timeline">${stepsHtml || '<div style="font-size:13.5px;color:var(--text-sub);">尚未拆解步驟</div>'}</div>
@@ -1196,11 +1427,11 @@
         return true;
       });
 
-      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
-      bigCats.forEach(bCat => {
-        const catTasks = filteredTasks.filter(t => t.bigCat === bCat);
-        if (currentFilter !== 'all' && catTasks.length === 0) return;
+      const bigCats = getOrderedBigCats();
+      const visibleBigCats = bigCats.filter(bCat => currentFilter === 'all' || filteredTasks.some(t => t.bigCat === bCat));
 
+      visibleBigCats.forEach((bCat, bIdx) => {
+        const catTasks = filteredTasks.filter(t => t.bigCat === bCat);
         const isOpen = Boolean(openBigCats[bCat]);
         const card = document.createElement('div');
         card.className = 'cat-card' + (isOpen ? ' open' : '');
@@ -1210,26 +1441,43 @@
           ...APP_DATA.categories.filter(c => c.bigCat === bCat && c.subCat).map(c => c.subCat),
           ...catTasks.filter(t => t.subCat).map(t => t.subCat)
         ])];
+        const visibleSubCats = subCats.filter(sCat => currentFilter === 'all' || catTasks.some(t => t.subCat === sCat));
 
-        let bodyHtml = directTasks.map(t => renderSingleTaskRow(t)).join('');
-        subCats.forEach(sCat => {
+        let bodyHtml = directTasks.map((t, idx) => renderSingleTaskRow(t, idx, directTasks.length)).join('');
+        visibleSubCats.forEach((sCat, sIdx) => {
           const sTasks = catTasks.filter(t => t.subCat === sCat);
-          if (currentFilter !== 'all' && sTasks.length === 0) return;
+          const subSortHtml = (isSortMode && currentFilter === 'all') ? `
+            <div class="sort-controls">
+              <button class="sort-btn" ${sIdx === 0 ? 'disabled' : ''} onclick="moveSubCat(event, '${escapeHtml(bCat)}', '${escapeHtml(sCat)}', -1)">▲</button>
+              <button class="sort-btn" ${sIdx === visibleSubCats.length - 1 ? 'disabled' : ''} onclick="moveSubCat(event, '${escapeHtml(bCat)}', '${escapeHtml(sCat)}', 1)">▼</button>
+            </div>` : '';
           bodyHtml += `
             <div class="subcat-box">
-              <div class="subcat-header">${escapeHtml(sCat)}（${sTasks.length}）</div>
-              ${sTasks.map(t => renderSingleTaskRow(t)).join('') || '<div style="font-size:13.5px;color:var(--text-sub);">尚無待辦項目</div>'}
+              <div class="subcat-header">
+                <span>${escapeHtml(sCat)}（${sTasks.length}）</span>
+                ${subSortHtml}
+              </div>
+              ${sTasks.map((t, idx) => renderSingleTaskRow(t, idx, sTasks.length)).join('') || '<div style="font-size:13.5px;color:var(--text-sub);">尚無待辦項目</div>'}
             </div>`;
         });
         if (!bodyHtml) bodyHtml = '<div style="font-size:13.5px;color:var(--text-sub);text-align:center;padding:8px 0;">此分類目前無待辦項目</div>';
 
+        const bigSortHtml = (isSortMode && currentFilter === 'all') ? `
+          <div class="sort-controls">
+            <button class="sort-btn" ${bIdx === 0 ? 'disabled' : ''} onclick="moveBigCat(event, '${escapeHtml(bCat)}', -1)">▲</button>
+            <button class="sort-btn" ${bIdx === visibleBigCats.length - 1 ? 'disabled' : ''} onclick="moveBigCat(event, '${escapeHtml(bCat)}', 1)">▼</button>
+          </div>` : '';
+
         card.innerHTML = `
-          <div class="cat-header" onclick="toggleBigCat('${bCat}')">
+          <div class="cat-header" onclick="toggleBigCat('${escapeHtml(bCat)}')">
             <div>
               <span class="cat-title">${escapeHtml(bCat)}</span>
               <span class="cat-count">(${catTasks.length})</span>
             </div>
-            <div class="cat-arrow">▼</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${bigSortHtml}
+              <div class="cat-arrow">▼</div>
+            </div>
           </div>
           <div class="cat-body">${bodyHtml}</div>`;
         container.appendChild(card);
@@ -1238,7 +1486,7 @@
 
     function toggleBigCat(bCat) { openBigCats[bCat] = !openBigCats[bCat]; renderScrollPage(); }
 
-    function renderSingleTaskRow(t) {
+    function renderSingleTaskRow(t, idx, totalLen) {
       let datePart = '';
       if (t.dueDate) {
         const formatted = String(t.dueDate).replace(/-/g, '/');
@@ -1253,6 +1501,12 @@
       if (t.isInventory) icons.push('🧳');
       const iconsHtml = icons.length ? `<div class="task-icons-row">${icons.map(i => `<span>${i}</span>`).join('')}</div>` : '';
 
+      const sortHtml = isSortMode ? `
+        <div class="sort-controls">
+          <button class="sort-btn" ${idx === 0 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', -1)">▲</button>
+          <button class="sort-btn" ${idx === totalLen - 1 ? 'disabled' : ''} onclick="moveTask(event, '${t.id}', 1)">▼</button>
+        </div>` : '';
+
       return `
         <div class="task-row">
           <div class="task-top">
@@ -1261,6 +1515,7 @@
               <div class="task-title-line">${escapeHtml(t.title)}${datePart}</div>
               ${iconsHtml}
             </div>
+            ${sortHtml}
           </div>
           <div class="task-detail" id="det-${t.id}">
             ${t.note ? `<div>備註：${escapeHtml(t.note)}</div>` : ''}
@@ -1323,7 +1578,7 @@
     }
 
     function populateBigCatSelect() {
-      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
+      const bigCats = getOrderedBigCats();
       document.getElementById('fBigCat').innerHTML = bigCats.map(b => `<option value="${b}">${b}</option>`).join('');
       updateSubCatOptions();
     }
@@ -1621,7 +1876,7 @@
     }
 
     // =====================================================================
-    // 6. 道具背包與怪物小屋（渲染 10 隻原版 GIF）
+    // 6. 道具背包與怪物小屋
     // =====================================================================
     function renderInventoryPage() {
       const invTasks = APP_DATA.tasks.filter(t => t.isInventory);
@@ -1862,7 +2117,7 @@
     function openCatManager() {
       switchCatModalTab('add');
       isNewBigCatMode = false;
-      const bigCats = [...new Set([...DEFAULT_BIG_CATS, ...APP_DATA.categories.map(c => c.bigCat)])];
+      const bigCats = getOrderedBigCats();
       const sel = document.getElementById('cBigCatSelect');
       sel.innerHTML = bigCats.map(b => `<option value="${b}">${b}</option>`).join('');
       sel.style.display = 'block';
