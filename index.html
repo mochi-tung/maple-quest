@@ -28,6 +28,8 @@
       --text-main: #4A3828;
       --text-sub: #7D6855;
       --danger: #C85A48;
+      --danger-bg: #FDF2F0;
+      --danger-border: #E2B4AC;
       --shadow-soft: 0 3px 10px rgba(140, 106, 74, 0.08);
     }
 
@@ -177,10 +179,7 @@
       cursor: pointer;
       padding: 0;
     }
-    .sort-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
-    }
+    .sort-btn:disabled { opacity: 0.3; cursor: default; }
     .sort-banner {
       background: var(--maple-light);
       border: 1.5px dashed var(--maple-main);
@@ -287,7 +286,7 @@
       cursor: pointer;
     }
     .txt-btn.primary { background: var(--maple-main); color: #FFF; border-color: var(--maple-main); }
-    .txt-btn.danger { color: var(--danger); border-color: #E2B4AC; }
+    .txt-btn.danger { color: var(--danger); border-color: var(--danger-border); }
 
     /* 特殊卡片 */
     .special-card {
@@ -346,14 +345,14 @@
       color: var(--text-sub);
       cursor: pointer;
     }
-    .mini-icon-btn.del { color: var(--danger); border-color: #E2B4AC; }
+    .mini-icon-btn.del { color: var(--danger); border-color: var(--danger-border); }
 
-    /* 修練計時器 */
+    /* ================= 修練計時器升級樣式 ================= */
     .timer-card {
       background: var(--bg-card);
       border: 1.5px solid var(--border-wood);
       border-radius: 18px;
-      padding: 22px 16px;
+      padding: 20px 16px;
       text-align: center;
       box-shadow: var(--shadow-soft);
     }
@@ -379,25 +378,54 @@
       color: var(--maple-main);
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     }
+    .clock-wrap {
+      margin: 22px 0 20px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
     .big-clock {
       font-size: 52px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--text-main);
       letter-spacing: 2px;
-      margin: 28px 0;
+      line-height: 1.1;
+      transition: opacity 0.2s;
+    }
+    .big-clock.paused { opacity: 0.45; }
+    .timer-status-badge {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--maple-main);
+      background: var(--maple-light);
+      border: 1px solid var(--maple-soft);
+      border-radius: 999px;
+      padding: 3px 12px;
+      display: none;
+    }
+    .timer-status-badge.show { display: inline-block; }
+
+    .timer-btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
     }
     .maple-btn {
       width: 100%;
       background: var(--maple-main);
       color: #FFFDF9;
-      border: none;
+      border: 1.5px solid var(--maple-main);
       border-radius: 13px;
-      padding: 14px;
-      font-size: 16.5px;
+      padding: 13px 10px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(184, 107, 53, 0.25);
+      box-shadow: 0 3px 8px rgba(184, 107, 53, 0.22);
+      transition: opacity 0.15s, background-color 0.15s;
     }
     .maple-btn.secondary {
       background: var(--bg-subcard);
@@ -405,6 +433,78 @@
       border: 1.5px solid var(--border-wood);
       box-shadow: none;
     }
+    .maple-btn.sage {
+      background: var(--sage-bg);
+      color: var(--sage-text);
+      border: 1.5px solid var(--sage-border);
+      box-shadow: none;
+    }
+    .maple-btn.pause-outline {
+      background: var(--maple-light);
+      color: var(--maple-main);
+      border: 1.5px solid var(--maple-soft);
+      box-shadow: none;
+    }
+    .maple-btn.danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger-border);
+      box-shadow: none;
+    }
+    .maple-btn:disabled {
+      background: var(--warm-gray-bg) !important;
+      color: var(--warm-gray-text) !important;
+      border-color: var(--warm-gray-border) !important;
+      opacity: 0.55;
+      box-shadow: none !important;
+      cursor: not-allowed;
+    }
+
+    /* 分段清單（固定最大高度，超過自動捲動） */
+    .lap-panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--bg-subcard);
+      border: 1.5px solid var(--border-wood);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: left;
+    }
+    .lap-panel.show { display: block; }
+    .lap-header {
+      display: grid;
+      grid-template-columns: 0.7fr 1.15fr 1.15fr;
+      padding: 9px 12px;
+      background: #EDE3D4;
+      border-bottom: 1px solid var(--border-wood);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--border-dark);
+      text-align: center;
+    }
+    .lap-header span:first-child { text-align: left; }
+    .lap-header span:last-child { text-align: right; }
+    .lap-list {
+      max-height: 210px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .lap-row {
+      display: grid;
+      grid-template-columns: 0.7fr 1.15fr 1.15fr;
+      padding: 10px 12px;
+      border-bottom: 1px dashed var(--border-wood);
+      font-size: 14.5px;
+      font-variant-numeric: tabular-nums;
+      align-items: center;
+      text-align: center;
+      background: var(--bg-card);
+    }
+    .lap-row:last-child { border-bottom: none; }
+    .lap-row .lap-num { text-align: left; font-weight: 700; color: var(--maple-main); }
+    .lap-row .lap-split { color: var(--text-main); font-weight: 600; }
+    .lap-row .lap-total { text-align: right; color: var(--text-sub); }
 
     /* 怪物小屋 */
     .house-stage {
@@ -690,18 +790,52 @@
         <div class="timer-tab active" id="tabSelectMode" onclick="switchTimerMode('select')">選擇修煉副本</div>
         <div class="timer-tab" id="tabFreeMode" onclick="switchTimerMode('free')">自由輸入文字</div>
       </div>
+
       <div id="timerSelectBox" class="form-group" style="text-align:left;">
         <label class="form-label">選擇修煉副本項目</label>
-        <select id="timerTargetSelect" class="form-select"></select>
+        <select id="timerTargetSelect" class="form-select" onchange="onTimerTargetChange()"></select>
       </div>
+
       <div id="timerFreeBox" class="form-group" style="display:none; text-align:left;">
         <label class="form-label">輸入本次專注內容（不需建待辦）</label>
-        <input type="text" id="timerFreeInput" class="form-input" placeholder="例如：睡前閱讀書籍">
+        <input type="text" id="timerFreeInput" class="form-input" placeholder="例如：睡前閱讀書籍" oninput="onTimerFreeInput()">
       </div>
-      <div class="big-clock" id="clockDisplay">00:00:00</div>
-      <button class="maple-btn" id="timerMainBtn" onclick="toggleTimer()">開始專注計時</button>
-      <div style="margin-top:11px;">
-        <button class="maple-btn secondary" onclick="openManualLogModal()">手動補登專注分鐘數</button>
+
+      <div class="clock-wrap">
+        <div class="big-clock" id="clockDisplay">00:00:00</div>
+        <div class="timer-status-badge" id="timerStatusBadge">⏸ 暫停中</div>
+      </div>
+
+      <!-- 尚未開始時：單一啟動按鈕 -->
+      <div id="timerIdleControls">
+        <button class="maple-btn" onclick="startTimer()">開始專注計時</button>
+      </div>
+
+      <!-- 計時中／暫停中：第一排（分段｜暫停⇄繼續）＋ 第二排（結束專注並紀錄） -->
+      <div id="timerActiveControls" style="display:none;">
+        <div class="timer-btn-row-2">
+          <button class="maple-btn sage" id="timerLapBtn" onclick="addTimerLap()">分段</button>
+          <button class="maple-btn pause-outline" id="timerPauseBtn" onclick="togglePauseTimer()">暫停</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="maple-btn" onclick="finishTimer()">結束專注並紀錄</button>
+        </div>
+      </div>
+
+      <!-- 第三排固定並排：手動補登 ｜ 放棄本輪時間（未開始時變灰鎖定，版面不跳動） -->
+      <div class="timer-btn-row-2" style="margin-top:10px;">
+        <button class="maple-btn secondary" onclick="openManualLogModal()">手動補登</button>
+        <button class="maple-btn danger-soft" id="timerAbandonBtn" onclick="abandonTimer()" disabled>放棄本輪時間</button>
+      </div>
+
+      <!-- 分段清單（#1 → #2 → #3 由上往下排，固定高度自動捲動） -->
+      <div class="lap-panel" id="lapPanel">
+        <div class="lap-header">
+          <span>分段</span>
+          <span>分段耗時</span>
+          <span>總時間</span>
+        </div>
+        <div class="lap-list" id="lapList"></div>
       </div>
     </div>
   </div>
@@ -1064,7 +1198,6 @@
     let openBigCats = {};
     let currentQuestType = 'general';
     let currentDexTab = 'monsters';
-    let timerMode = 'select';
     let timerInterval = null;
     let isNewBigCatMode = false;
     let isHouseEditMode = false;
@@ -1074,6 +1207,19 @@
     let catOrderTimer = null;
     let hasPendingTaskOrder = false;
     let hasPendingCatOrder = false;
+
+    // 升級版修煉計時狀態（含模式、文字草稿、暫停時間與分段紀錄，即時持久化）
+    const TIMER_STORAGE_KEY = 'maple_timer_state_v2';
+    let timerState = {
+      status: 'idle', // 'idle' | 'running' | 'paused'
+      accumulatedMs: 0,
+      segmentStartTs: null,
+      laps: [],
+      lastLapTotalMs: 0,
+      mode: 'select', // 'select' | 'free'
+      selectedTarget: '',
+      freeText: ''
+    };
 
     function setSyncBadge(txt) { document.getElementById('syncBadge').textContent = txt; }
     function saveLocalCache() { try { localStorage.setItem('maple_quest_cache', JSON.stringify(APP_DATA)); } catch(e) {} }
@@ -1240,7 +1386,9 @@
       scheduleTaskOrderSync();
     }
 
-    window.onload = function() {
+    // 啟動加速：改用 DOMContentLoaded 立即繪製本機快取，不等待圖片載入
+    document.addEventListener('DOMContentLoaded', () => {
+      initTimerState();
       const { apiUrl, token } = getAuthConfig();
       if (!apiUrl || !token) {
         showAuthScreen(apiUrl);
@@ -1251,9 +1399,8 @@
         }
         loadAllData();
       }
-      restoreRunningTimer();
       setInterval(moveMonstersRandomly, 3200);
-    };
+    });
 
     function renderAll() {
       renderScrollPage();
@@ -1760,21 +1907,248 @@
     }
 
     // =====================================================================
-    // 5. 修練計時器
+    // 5. 修練計時器（暫停／繼續、分段清單、即時草稿持久化）
     // =====================================================================
-    function switchTimerMode(mode) {
-      timerMode = mode;
+    function saveTimerState() {
+      try { localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState)); } catch(e) {}
+    }
+
+    function initTimerState() {
+      const saved = localStorage.getItem(TIMER_STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          timerState = Object.assign(timerState, parsed);
+          if (!Array.isArray(timerState.laps)) timerState.laps = [];
+        } catch(e) {}
+      } else {
+        // 相容舊版正在計時中的紀錄
+        const legacyStart = localStorage.getItem('maple_timer_start');
+        if (legacyStart) {
+          timerState.status = 'running';
+          timerState.segmentStartTs = Number(legacyStart);
+          localStorage.removeItem('maple_timer_start');
+          saveTimerState();
+        }
+      }
+
+      document.getElementById('timerFreeInput').value = timerState.freeText || '';
+      applyTimerModeUI(timerState.mode || 'select');
+      renderTimerUI();
+      if (timerState.status === 'running') {
+        startClockLoop();
+      }
+    }
+
+    function applyTimerModeUI(mode) {
+      timerState.mode = mode;
       document.getElementById('tabSelectMode').classList.toggle('active', mode === 'select');
       document.getElementById('tabFreeMode').classList.toggle('active', mode === 'free');
       document.getElementById('timerSelectBox').style.display = (mode === 'select') ? 'block' : 'none';
       document.getElementById('timerFreeBox').style.display = (mode === 'free') ? 'block' : 'none';
     }
 
+    function switchTimerMode(mode) {
+      applyTimerModeUI(mode);
+      saveTimerState();
+    }
+
+    function onTimerTargetChange() {
+      timerState.selectedTarget = document.getElementById('timerTargetSelect').value;
+      saveTimerState();
+    }
+
+    function onTimerFreeInput() {
+      timerState.freeText = document.getElementById('timerFreeInput').value;
+      saveTimerState();
+    }
+
     function renderTimerOptions() {
       const dungeons = APP_DATA.tasks.filter(t => t.isDungeon);
       const dungeonOpts = dungeons.map(t => `<option value="task|${t.bigCat}|${t.subCat || ''}|${t.title}|${t.id}">${t.title}（${t.bigCat}）</option>`);
-      document.getElementById('timerTargetSelect').innerHTML = dungeonOpts.join('') || '<option value="">尚未建立修煉副本（請改用自由輸入文字）</option>';
+      const sel = document.getElementById('timerTargetSelect');
+      sel.innerHTML = dungeonOpts.join('') || '<option value="">尚未建立修煉副本（請改用自由輸入文字）</option>';
+      if (timerState.selectedTarget && Array.from(sel.options).some(o => o.value === timerState.selectedTarget)) {
+        sel.value = timerState.selectedTarget;
+      } else if (sel.value) {
+        timerState.selectedTarget = sel.value;
+      }
       document.getElementById('manualTargetSelect').innerHTML = '<option value="free|自由修練||自由修練|">自由輸入項目</option>' + dungeonOpts.join('');
+    }
+
+    function getElapsedTimerMs() {
+      let total = Number(timerState.accumulatedMs || 0);
+      if (timerState.status === 'running' && timerState.segmentStartTs) {
+        total += Math.max(0, Date.now() - Number(timerState.segmentStartTs));
+      }
+      return total;
+    }
+
+    function formatClockMs(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateClockText() {
+      document.getElementById('clockDisplay').textContent = formatClockMs(getElapsedTimerMs());
+    }
+
+    function startClockLoop() {
+      clearInterval(timerInterval);
+      updateClockText();
+      timerInterval = setInterval(updateClockText, 250);
+    }
+
+    function renderTimerUI(scrollLapsToBottom = false) {
+      const isIdle = timerState.status === 'idle';
+      const isPaused = timerState.status === 'paused';
+
+      document.getElementById('timerIdleControls').style.display = isIdle ? 'block' : 'none';
+      document.getElementById('timerActiveControls').style.display = isIdle ? 'none' : 'block';
+      document.getElementById('timerAbandonBtn').disabled = isIdle;
+
+      const clockEl = document.getElementById('clockDisplay');
+      const badgeEl = document.getElementById('timerStatusBadge');
+      clockEl.classList.toggle('paused', isPaused);
+      badgeEl.classList.toggle('show', isPaused);
+      updateClockText();
+
+      if (!isIdle) {
+        const lapBtn = document.getElementById('timerLapBtn');
+        const pauseBtn = document.getElementById('timerPauseBtn');
+        lapBtn.disabled = isPaused;
+        if (isPaused) {
+          pauseBtn.textContent = '繼續';
+          pauseBtn.className = 'maple-btn';
+        } else {
+          pauseBtn.textContent = '暫停';
+          pauseBtn.className = 'maple-btn pause-outline';
+        }
+      }
+
+      // 分段清單渲染（#1 → #2 → #3 由上往下排）
+      const panel = document.getElementById('lapPanel');
+      const listEl = document.getElementById('lapList');
+      if (timerState.laps.length > 0) {
+        panel.classList.add('show');
+        listEl.innerHTML = timerState.laps.map(lap => `
+          <div class="lap-row">
+            <span class="lap-num">#${lap.index}</span>
+            <span class="lap-split">${formatClockMs(lap.splitMs)}</span>
+            <span class="lap-total">${formatClockMs(lap.totalMs)}</span>
+          </div>`).join('');
+        if (scrollLapsToBottom) {
+          listEl.scrollTop = listEl.scrollHeight;
+        }
+      } else {
+        panel.classList.remove('show');
+        listEl.innerHTML = '';
+      }
+    }
+
+    function startTimer() {
+      if (timerState.mode === 'select' && !document.getElementById('timerTargetSelect').value) {
+        return alert('目前沒有修煉副本項目，請切換到「自由輸入文字」開始計時！');
+      }
+      timerState.status = 'running';
+      timerState.accumulatedMs = 0;
+      timerState.segmentStartTs = Date.now();
+      timerState.laps = [];
+      timerState.lastLapTotalMs = 0;
+      timerState.selectedTarget = document.getElementById('timerTargetSelect').value;
+      timerState.freeText = document.getElementById('timerFreeInput').value;
+      saveTimerState();
+      renderTimerUI();
+      startClockLoop();
+    }
+
+    function togglePauseTimer() {
+      if (timerState.status === 'running') {
+        timerState.accumulatedMs = getElapsedTimerMs();
+        timerState.segmentStartTs = null;
+        timerState.status = 'paused';
+        clearInterval(timerInterval);
+        timerInterval = null;
+        saveTimerState();
+        renderTimerUI();
+      } else if (timerState.status === 'paused') {
+        timerState.segmentStartTs = Date.now();
+        timerState.status = 'running';
+        saveTimerState();
+        renderTimerUI();
+        startClockLoop();
+      }
+    }
+
+    function addTimerLap() {
+      if (timerState.status !== 'running') return;
+      const totalMs = getElapsedTimerMs();
+      const splitMs = Math.max(0, totalMs - Number(timerState.lastLapTotalMs || 0));
+      timerState.laps.push({
+        index: timerState.laps.length + 1,
+        splitMs: splitMs,
+        totalMs: totalMs
+      });
+      timerState.lastLapTotalMs = totalMs;
+      saveTimerState();
+      renderTimerUI(true);
+    }
+
+    function resetTimerState() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerState.status = 'idle';
+      timerState.accumulatedMs = 0;
+      timerState.segmentStartTs = null;
+      timerState.laps = [];
+      timerState.lastLapTotalMs = 0;
+      timerState.freeText = '';
+      document.getElementById('timerFreeInput').value = '';
+      saveTimerState();
+      renderTimerUI();
+    }
+
+    function finishTimer() {
+      if (timerState.status === 'idle') return;
+      const totalMs = getElapsedTimerMs();
+      const mins = Math.floor(totalMs / 60000);
+
+      if (mins < 1) {
+        if (!confirm('目前專注時間未滿 1 分鐘（不會寫入雲端紀錄），確定要結束並歸零嗎？')) return;
+        resetTimerState();
+        return;
+      }
+
+      if (timerState.mode === 'select' && !document.getElementById('timerTargetSelect').value) {
+        return alert('目前未選擇有效的修煉副本，請先切換到「自由輸入文字」填寫項目名稱後再結束存檔！');
+      }
+
+      if (!confirm(`本次實際專注 ${mins} 分鐘，確定要結束並存檔嗎？`)) return;
+
+      let logObj = { minutes: mins };
+      if (timerState.mode === 'free') {
+        logObj.bigCat = '自由修練';
+        logObj.label = document.getElementById('timerFreeInput').value.trim() || '自由閱讀修練';
+      } else {
+        const parts = document.getElementById('timerTargetSelect').value.split('|');
+        logObj.bigCat = parts[1];
+        logObj.subCat = parts[2];
+        logObj.label = parts[3];
+        logObj.taskId = parts[4] || '';
+      }
+
+      resetTimerState();
+      pushOptimisticFocusLog(logObj);
+      alert(`修練完成！已紀錄 ${mins} 分鐘。`);
+    }
+
+    function abandonTimer() {
+      if (timerState.status === 'idle') return;
+      if (!confirm('確定要放棄本次計時與所有分段紀錄嗎？')) return;
+      resetTimerState();
     }
 
     function pushOptimisticFocusLog(logObj) {
@@ -1797,52 +2171,6 @@
       saveLocalCache();
       renderAll();
       bgSync('addFocusLog', logEntry);
-    }
-
-    function toggleTimer() {
-      const startTs = localStorage.getItem('maple_timer_start');
-      if (!startTs) {
-        if (timerMode === 'select' && !document.getElementById('timerTargetSelect').value) {
-          return alert('目前沒有修煉副本項目，請切換到「自由輸入文字」開始計時！');
-        }
-        localStorage.setItem('maple_timer_start', String(Date.now()));
-        startClockTick();
-      } else {
-        const elapsedSec = Math.floor((Date.now() - Number(startTs)) / 1000);
-        const mins = Math.floor(elapsedSec / 60);
-        localStorage.removeItem('maple_timer_start');
-        clearInterval(timerInterval);
-        document.getElementById('clockDisplay').textContent = '00:00:00';
-        document.getElementById('timerMainBtn').textContent = '開始專注計時';
-        if (mins < 1) return alert(`本次計時僅 ${elapsedSec} 秒（未滿 1 分鐘），不列入計時紀錄。`);
-
-        let logObj = { minutes: mins };
-        if (timerMode === 'free') {
-          logObj.bigCat = '自由修練';
-          logObj.label = document.getElementById('timerFreeInput').value.trim() || '自由閱讀修練';
-        } else {
-          const parts = document.getElementById('timerTargetSelect').value.split('|');
-          logObj.bigCat = parts[1]; logObj.subCat = parts[2]; logObj.label = parts[3]; logObj.taskId = parts[4] || '';
-        }
-        pushOptimisticFocusLog(logObj);
-        alert(`修練完成！已紀錄 ${mins} 分鐘。`);
-      }
-    }
-
-    function restoreRunningTimer() { if (localStorage.getItem('maple_timer_start')) startClockTick(); }
-
-    function startClockTick() {
-      document.getElementById('timerMainBtn').textContent = '結束並紀錄時間';
-      const update = () => {
-        const start = Number(localStorage.getItem('maple_timer_start') || Date.now());
-        const sec = Math.floor((Date.now() - start) / 1000);
-        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        document.getElementById('clockDisplay').textContent = `${h}:${m}:${s}`;
-      };
-      update();
-      timerInterval = setInterval(update, 1000);
     }
 
     function openManualLogModal() {
